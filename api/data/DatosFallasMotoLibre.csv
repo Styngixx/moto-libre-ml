@@ -1,0 +1,601 @@
+Kilometraje;AntiguedadMoto;DiasSinMantenimiento;RuidoFrenos;VibracionMotor;HumoEscape;FallaEncendido;PerdidaPotencia;FallaVerificada
+63238;8;209;0;1;1;0;1;Transmision / Kit de Arrastre
+57788;10;184;1;1;0;0;0;Desgaste de Frenos
+18698;7;276;1;0;0;0;1;Desgaste de Frenos
+2340;3;123;0;0;0;0;0;Mantenimiento Preventivo
+45098;14;204;0;1;0;0;0;Transmision / Kit de Arrastre
+30617;7;230;1;1;0;0;0;Desgaste de Frenos
+75026;7;316;0;1;0;0;1;Transmision / Kit de Arrastre
+40164;8;272;0;1;0;0;0;Transmision / Kit de Arrastre
+63229;8;306;0;1;0;0;0;Transmision / Kit de Arrastre
+42827;5;181;1;0;0;0;0;Desgaste de Frenos
+66729;5;178;0;0;0;1;1;Sistema Electrico / Bateria
+47757;5;94;1;0;0;0;0;Desgaste de Frenos
+39363;8;194;1;0;0;0;0;Desgaste de Frenos
+36753;5;291;1;0;0;1;0;Desgaste de Frenos
+71707;8;279;0;1;0;0;0;Transmision / Kit de Arrastre
+37695;10;162;0;1;1;0;1;Carburacion / Inyeccion
+26155;11;270;0;0;1;0;1;Carburacion / Inyeccion
+18306;3;213;1;1;0;0;0;Desgaste de Frenos
+21726;11;177;1;0;0;0;1;Desgaste de Frenos
+51349;10;233;0;0;1;0;0;Carburacion / Inyeccion
+22624;13;234;0;1;0;0;1;Transmision / Kit de Arrastre
+30835;14;286;0;1;0;0;1;Transmision / Kit de Arrastre
+27837;11;185;0;1;0;1;0;Sistema Electrico / Bateria
+17973;0;49;0;0;1;0;0;Mantenimiento Preventivo
+5691;4;43;0;0;0;0;0;Mantenimiento Preventivo
+54688;7;170;1;1;0;0;0;Transmision / Kit de Arrastre
+32727;7;241;1;0;0;1;0;Desgaste de Frenos
+58602;11;92;1;0;0;0;0;Desgaste de Frenos
+70269;9;205;0;1;0;0;0;Transmision / Kit de Arrastre
+5195;0;77;0;0;0;1;0;Mantenimiento Preventivo
+11482;0;101;0;0;0;0;1;Mantenimiento Preventivo
+56087;5;343;0;0;1;0;1;Carburacion / Inyeccion
+37782;12;216;0;1;0;0;0;Transmision / Kit de Arrastre
+22889;13;176;0;0;0;1;0;Sistema Electrico / Bateria
+74973;12;330;0;1;0;0;0;Transmision / Kit de Arrastre
+19369;11;283;1;0;0;0;0;Desgaste de Frenos
+23935;3;264;1;0;0;0;0;Desgaste de Frenos
+2121;3;132;0;0;0;0;0;Mantenimiento Preventivo
+26065;2;71;0;0;0;1;1;Sistema Electrico / Bateria
+33054;10;267;1;1;0;0;0;Desgaste de Frenos
+68559;4;299;0;1;0;0;1;Transmision / Kit de Arrastre
+42308;2;104;0;0;0;1;0;Sistema Electrico / Bateria
+35769;6;115;0;1;0;1;0;Sistema Electrico / Bateria
+64573;15;323;0;1;1;0;1;Carburacion / Inyeccion
+24214;5;247;1;1;0;0;1;Transmision / Kit de Arrastre
+49434;7;286;1;1;0;0;0;Desgaste de Frenos
+80676;14;130;0;1;0;0;1;Transmision / Kit de Arrastre
+36469;9;231;0;1;1;0;1;Carburacion / Inyeccion
+18745;0;124;0;0;0;0;0;Mantenimiento Preventivo
+15494;10;294;0;0;0;1;0;Sistema Electrico / Bateria
+18399;11;206;1;0;0;1;0;Desgaste de Frenos
+48463;4;210;1;1;1;0;1;Carburacion / Inyeccion
+27978;4;234;0;0;1;1;1;Carburacion / Inyeccion
+58236;7;226;0;1;1;0;1;Carburacion / Inyeccion
+15374;1;123;0;1;0;0;0;Mantenimiento Preventivo
+18574;4;33;0;0;0;0;0;Mantenimiento Preventivo
+79113;3;121;0;0;1;0;1;Carburacion / Inyeccion
+14276;8;258;1;0;0;0;0;Desgaste de Frenos
+19800;3;236;1;0;0;0;0;Desgaste de Frenos
+39731;2;146;1;1;0;0;0;Desgaste de Frenos
+25175;10;186;1;0;0;1;0;Desgaste de Frenos
+66703;6;256;0;1;1;0;1;Transmision / Kit de Arrastre
+38222;10;211;0;1;0;0;0;Transmision / Kit de Arrastre
+61970;11;148;1;0;0;0;0;Desgaste de Frenos
+61767;4;307;0;0;0;1;0;Sistema Electrico / Bateria
+58239;7;255;0;0;1;0;1;Carburacion / Inyeccion
+32803;8;247;0;0;1;1;1;Carburacion / Inyeccion
+60690;12;244;0;0;1;0;1;Carburacion / Inyeccion
+58294;10;262;1;0;0;0;0;Desgaste de Frenos
+16833;6;263;1;0;0;0;0;Desgaste de Frenos
+40111;13;89;0;0;0;1;0;Sistema Electrico / Bateria
+84705;7;122;0;0;1;0;1;Carburacion / Inyeccion
+21118;2;54;1;0;0;0;0;Mantenimiento Preventivo
+74861;3;209;0;1;0;0;0;Transmision / Kit de Arrastre
+23820;4;130;1;0;0;0;0;Desgaste de Frenos
+51862;10;275;0;1;0;0;1;Carburacion / Inyeccion
+67609;12;152;0;0;0;1;0;Sistema Electrico / Bateria
+11134;1;70;0;0;0;0;0;Mantenimiento Preventivo
+45447;5;122;0;0;1;0;1;Carburacion / Inyeccion
+42025;10;121;0;1;1;1;1;Carburacion / Inyeccion
+84009;12;276;0;1;1;1;1;Carburacion / Inyeccion
+78909;12;211;0;1;1;1;0;Transmision / Kit de Arrastre
+83132;11;256;0;0;0;0;1;Transmision / Kit de Arrastre
+42522;7;354;0;1;0;0;1;Carburacion / Inyeccion
+10333;4;58;0;0;0;0;0;Mantenimiento Preventivo
+24329;3;309;0;1;0;0;1;Transmision / Kit de Arrastre
+10318;0;144;0;0;0;0;0;Mantenimiento Preventivo
+40246;6;269;1;1;0;0;0;Desgaste de Frenos
+43178;12;286;0;0;0;1;1;Sistema Electrico / Bateria
+20005;11;171;0;0;1;1;0;Sistema Electrico / Bateria
+39731;12;124;0;0;0;1;0;Sistema Electrico / Bateria
+52299;15;272;0;0;1;1;1;Carburacion / Inyeccion
+30189;12;166;0;1;0;1;0;Sistema Electrico / Bateria
+35281;3;191;0;0;1;1;1;Carburacion / Inyeccion
+36289;13;260;0;0;1;1;1;Carburacion / Inyeccion
+17460;1;124;0;0;0;0;1;Mantenimiento Preventivo
+80752;8;153;1;0;0;0;0;Carburacion / Inyeccion
+22329;6;243;0;0;1;0;0;Carburacion / Inyeccion
+50304;5;334;0;1;0;0;1;Transmision / Kit de Arrastre
+29405;3;196;1;0;0;0;0;Desgaste de Frenos
+22657;5;219;0;0;0;1;1;Sistema Electrico / Bateria
+26366;6;186;1;0;0;0;1;Desgaste de Frenos
+61577;3;261;1;0;0;0;0;Desgaste de Frenos
+1656;2;30;0;0;0;0;0;Mantenimiento Preventivo
+23902;13;209;0;1;0;1;0;Sistema Electrico / Bateria
+50630;4;248;0;1;0;0;0;Transmision / Kit de Arrastre
+32533;2;245;0;0;0;1;1;Sistema Electrico / Bateria
+30756;6;150;0;0;1;0;1;Carburacion / Inyeccion
+61132;2;206;1;0;0;0;0;Desgaste de Frenos
+84550;5;185;0;0;1;1;1;Carburacion / Inyeccion
+16647;7;122;1;0;0;0;0;Desgaste de Frenos
+36570;9;276;0;1;1;0;1;Transmision / Kit de Arrastre
+15793;9;165;1;0;0;0;0;Desgaste de Frenos
+40531;5;291;1;0;0;0;0;Desgaste de Frenos
+77199;12;274;0;0;1;1;1;Carburacion / Inyeccion
+77093;8;145;1;1;1;0;1;Carburacion / Inyeccion
+50715;3;158;0;1;0;0;0;Transmision / Kit de Arrastre
+83649;10;259;0;0;1;0;1;Carburacion / Inyeccion
+31211;6;262;0;0;0;1;0;Sistema Electrico / Bateria
+20686;6;248;1;0;0;0;0;Desgaste de Frenos
+49555;6;150;0;1;1;0;1;Carburacion / Inyeccion
+10891;3;143;0;0;0;1;1;Sistema Electrico / Bateria
+13360;0;79;0;0;0;0;0;Mantenimiento Preventivo
+28956;9;159;0;0;1;0;1;Carburacion / Inyeccion
+62266;6;278;0;0;0;1;0;Sistema Electrico / Bateria
+9501;3;42;0;0;0;0;0;Mantenimiento Preventivo
+64255;10;103;0;0;0;1;0;Sistema Electrico / Bateria
+57418;2;287;1;0;0;0;0;Desgaste de Frenos
+73654;8;206;0;1;1;1;1;Carburacion / Inyeccion
+28564;15;169;0;0;1;1;1;Carburacion / Inyeccion
+24664;9;353;0;0;1;1;1;Carburacion / Inyeccion
+46029;13;156;1;0;0;0;1;Carburacion / Inyeccion
+23516;12;272;0;1;1;0;0;Carburacion / Inyeccion
+17666;1;63;0;0;0;0;0;Mantenimiento Preventivo
+17803;13;231;0;0;0;1;0;Sistema Electrico / Bateria
+7702;2;71;0;0;0;0;0;Mantenimiento Preventivo
+16674;3;63;0;0;0;0;0;Mantenimiento Preventivo
+84483;7;202;0;1;0;0;0;Transmision / Kit de Arrastre
+46176;7;287;0;0;0;1;1;Carburacion / Inyeccion
+47713;6;114;0;1;0;0;0;Transmision / Kit de Arrastre
+32846;4;310;0;1;0;0;0;Transmision / Kit de Arrastre
+37884;10;288;1;0;1;0;1;Carburacion / Inyeccion
+11909;1;82;0;0;0;0;0;Mantenimiento Preventivo
+15393;4;132;0;0;0;0;0;Mantenimiento Preventivo
+33780;12;308;0;1;0;1;0;Sistema Electrico / Bateria
+80051;11;229;0;0;1;0;1;Carburacion / Inyeccion
+26330;4;234;0;0;0;1;1;Sistema Electrico / Bateria
+73411;5;141;0;1;0;1;0;Transmision / Kit de Arrastre
+15346;6;174;1;1;0;0;0;Desgaste de Frenos
+47658;7;291;0;0;0;1;0;Sistema Electrico / Bateria
+35837;9;190;0;1;1;0;1;Carburacion / Inyeccion
+65228;4;334;0;1;0;0;1;Transmision / Kit de Arrastre
+28719;11;240;0;0;0;1;1;Sistema Electrico / Bateria
+74087;5;334;0;1;0;0;1;Carburacion / Inyeccion
+40011;2;137;1;0;0;0;0;Desgaste de Frenos
+14026;2;120;1;1;0;0;0;Desgaste de Frenos
+42918;10;216;0;0;0;1;0;Sistema Electrico / Bateria
+27130;8;133;1;0;0;0;0;Desgaste de Frenos
+25851;7;270;0;1;0;0;1;Transmision / Kit de Arrastre
+21798;4;134;0;0;0;0;0;Mantenimiento Preventivo
+68484;10;212;0;0;0;0;1;Carburacion / Inyeccion
+61027;5;174;0;0;0;1;0;Sistema Electrico / Bateria
+30561;7;228;0;0;0;0;1;Carburacion / Inyeccion
+56666;13;161;0;0;1;1;0;Carburacion / Inyeccion
+38179;7;187;1;0;0;0;0;Desgaste de Frenos
+23969;2;118;1;0;0;0;0;Desgaste de Frenos
+67477;9;174;0;1;0;1;0;Sistema Electrico / Bateria
+33350;8;149;0;1;1;0;1;Carburacion / Inyeccion
+24708;6;103;1;0;0;0;1;Desgaste de Frenos
+41055;9;238;1;0;1;0;1;Carburacion / Inyeccion
+21878;4;315;0;0;0;1;0;Sistema Electrico / Bateria
+26713;7;342;1;0;1;0;1;Carburacion / Inyeccion
+38929;11;204;0;0;1;0;1;Carburacion / Inyeccion
+56927;14;199;0;1;0;0;1;Transmision / Kit de Arrastre
+4810;2;42;0;0;0;0;0;Mantenimiento Preventivo
+48116;8;98;1;0;0;0;0;Desgaste de Frenos
+33200;9;228;0;0;1;0;1;Carburacion / Inyeccion
+8350;10;110;0;0;0;1;1;Sistema Electrico / Bateria
+18881;0;141;0;0;0;0;0;Mantenimiento Preventivo
+58627;11;355;0;0;1;0;1;Carburacion / Inyeccion
+35936;13;125;0;1;0;0;0;Transmision / Kit de Arrastre
+39917;9;147;0;1;0;0;0;Transmision / Kit de Arrastre
+80546;5;227;0;0;0;1;1;Carburacion / Inyeccion
+30796;7;334;0;1;0;0;0;Transmision / Kit de Arrastre
+31324;2;121;1;1;0;1;0;Sistema Electrico / Bateria
+12226;1;35;0;0;0;0;0;Mantenimiento Preventivo
+50830;7;104;1;0;0;0;1;Desgaste de Frenos
+66607;11;117;0;1;0;1;0;Sistema Electrico / Bateria
+29998;14;252;1;1;0;0;1;Transmision / Kit de Arrastre
+18685;1;146;0;0;0;0;0;Mantenimiento Preventivo
+15301;3;250;0;0;0;1;0;Sistema Electrico / Bateria
+17949;10;133;1;0;0;1;1;Desgaste de Frenos
+42713;2;164;1;0;0;0;0;Desgaste de Frenos
+29984;13;168;0;0;1;1;1;Carburacion / Inyeccion
+38068;4;175;1;0;0;0;0;Desgaste de Frenos
+36021;4;233;0;0;0;1;0;Sistema Electrico / Bateria
+17023;0;128;0;0;0;0;1;Mantenimiento Preventivo
+26975;9;234;0;0;1;0;1;Carburacion / Inyeccion
+44492;11;93;1;0;0;0;0;Desgaste de Frenos
+51547;13;208;0;1;0;0;1;Transmision / Kit de Arrastre
+80585;14;272;0;1;0;0;0;Transmision / Kit de Arrastre
+32916;7;246;1;0;0;0;1;Desgaste de Frenos
+44046;3;94;0;0;0;1;1;Sistema Electrico / Bateria
+82230;5;272;0;1;0;0;0;Transmision / Kit de Arrastre
+32475;3;246;0;0;0;1;0;Sistema Electrico / Bateria
+56665;5;213;1;1;0;0;0;Transmision / Kit de Arrastre
+54019;4;297;0;0;0;1;0;Sistema Electrico / Bateria
+56113;12;128;0;1;0;1;1;Sistema Electrico / Bateria
+10901;3;82;0;0;0;0;0;Mantenimiento Preventivo
+77835;9;238;0;0;1;1;1;Carburacion / Inyeccion
+24035;9;104;1;1;0;0;0;Desgaste de Frenos
+62261;11;221;1;0;0;1;0;Sistema Electrico / Bateria
+52082;2;222;1;1;0;0;0;Desgaste de Frenos
+81805;14;170;1;1;0;0;0;Transmision / Kit de Arrastre
+29902;13;210;0;0;0;1;0;Sistema Electrico / Bateria
+24934;10;278;0;0;0;1;0;Sistema Electrico / Bateria
+59775;7;243;1;0;0;0;0;Desgaste de Frenos
+55306;7;176;1;1;0;0;1;Desgaste de Frenos
+49766;6;130;0;0;0;1;0;Sistema Electrico / Bateria
+61090;3;128;1;0;0;0;0;Desgaste de Frenos
+46487;5;99;0;1;0;1;1;Sistema Electrico / Bateria
+24302;5;78;0;0;0;1;1;Sistema Electrico / Bateria
+6211;4;38;0;0;0;0;0;Mantenimiento Preventivo
+25610;3;253;1;0;0;0;0;Desgaste de Frenos
+24917;12;147;0;1;0;0;1;Transmision / Kit de Arrastre
+68707;14;214;0;1;1;1;1;Carburacion / Inyeccion
+71788;5;200;1;1;1;1;1;Carburacion / Inyeccion
+71690;11;233;1;0;1;1;1;Carburacion / Inyeccion
+59840;7;250;1;1;0;0;1;Transmision / Kit de Arrastre
+83698;15;319;0;0;1;0;1;Carburacion / Inyeccion
+37075;5;261;0;0;0;0;0;Desgaste de Frenos
+63366;8;286;0;1;0;1;0;Sistema Electrico / Bateria
+58913;4;171;1;0;0;1;0;Sistema Electrico / Bateria
+21766;4;227;0;0;1;1;1;Carburacion / Inyeccion
+28352;4;183;1;1;1;0;1;Carburacion / Inyeccion
+63589;3;115;1;1;0;0;0;Desgaste de Frenos
+25526;13;128;0;0;1;1;1;Carburacion / Inyeccion
+48378;4;186;0;0;0;1;0;Sistema Electrico / Bateria
+15470;1;144;0;0;0;0;0;Mantenimiento Preventivo
+65221;10;319;0;1;0;0;1;Transmision / Kit de Arrastre
+30082;11;341;0;0;1;0;1;Carburacion / Inyeccion
+16645;7;91;0;0;0;1;1;Sistema Electrico / Bateria
+22414;12;350;0;0;1;0;1;Carburacion / Inyeccion
+50716;15;297;0;0;1;1;1;Carburacion / Inyeccion
+82927;15;243;0;0;0;0;1;Carburacion / Inyeccion
+50386;9;278;0;1;0;1;0;Transmision / Kit de Arrastre
+32689;7;214;0;1;1;1;1;Carburacion / Inyeccion
+62418;8;305;1;1;0;0;0;Transmision / Kit de Arrastre
+68801;15;122;0;0;1;1;1;Carburacion / Inyeccion
+84368;11;319;0;0;1;1;1;Carburacion / Inyeccion
+82514;6;118;0;1;0;0;0;Transmision / Kit de Arrastre
+42213;12;186;0;1;0;0;0;Transmision / Kit de Arrastre
+19345;9;296;0;0;0;0;0;Desgaste de Frenos
+42253;2;101;1;0;0;0;0;Desgaste de Frenos
+63866;8;211;0;1;0;0;1;Carburacion / Inyeccion
+24666;11;156;0;0;1;0;1;Carburacion / Inyeccion
+56369;6;341;0;0;0;0;1;Carburacion / Inyeccion
+38338;5;182;1;0;0;0;0;Desgaste de Frenos
+58100;6;220;1;0;0;0;0;Desgaste de Frenos
+44773;3;263;1;0;0;0;1;Desgaste de Frenos
+11694;0;134;1;0;1;0;0;Mantenimiento Preventivo
+17023;0;103;0;0;0;0;0;Mantenimiento Preventivo
+49846;9;128;1;0;0;1;0;Desgaste de Frenos
+62334;13;113;0;0;0;1;0;Sistema Electrico / Bateria
+14790;1;53;0;0;0;0;0;Mantenimiento Preventivo
+18886;2;48;0;0;0;0;0;Mantenimiento Preventivo
+30835;6;227;1;1;0;0;1;Transmision / Kit de Arrastre
+41778;5;147;0;0;1;0;1;Carburacion / Inyeccion
+41659;4;185;1;0;0;0;0;Desgaste de Frenos
+29086;6;209;0;0;0;0;1;Carburacion / Inyeccion
+56945;11;71;0;0;0;1;0;Sistema Electrico / Bateria
+32181;10;95;0;1;0;1;0;Sistema Electrico / Bateria
+57258;11;195;1;1;0;1;0;Sistema Electrico / Bateria
+46250;9;160;1;0;0;0;0;Desgaste de Frenos
+29834;15;189;0;0;1;0;1;Carburacion / Inyeccion
+38218;7;178;1;0;1;0;0;Desgaste de Frenos
+4429;2;45;0;0;0;1;0;Mantenimiento Preventivo
+25887;4;77;0;0;0;1;0;Sistema Electrico / Bateria
+40416;6;170;0;0;0;1;0;Sistema Electrico / Bateria
+31791;2;279;1;0;0;0;0;Desgaste de Frenos
+43670;4;178;1;1;0;0;1;Transmision / Kit de Arrastre
+59644;8;110;0;0;0;1;0;Sistema Electrico / Bateria
+13707;1;61;0;0;0;0;0;Mantenimiento Preventivo
+16017;11;169;1;0;0;0;0;Desgaste de Frenos
+28865;9;215;1;0;0;0;0;Desgaste de Frenos
+84421;11;304;1;1;0;0;0;Transmision / Kit de Arrastre
+11349;0;141;0;0;0;0;0;Mantenimiento Preventivo
+84638;12;248;1;1;0;0;0;Transmision / Kit de Arrastre
+50069;6;353;0;1;1;1;1;Carburacion / Inyeccion
+33135;10;195;0;0;0;1;0;Sistema Electrico / Bateria
+55829;8;235;0;1;1;1;1;Carburacion / Inyeccion
+56019;11;200;1;1;0;0;1;Desgaste de Frenos
+32015;7;170;1;0;0;0;0;Desgaste de Frenos
+54146;2;235;0;1;0;1;0;Sistema Electrico / Bateria
+41674;12;237;0;0;1;0;1;Carburacion / Inyeccion
+48772;13;341;0;0;1;1;1;Carburacion / Inyeccion
+51699;7;254;0;1;0;1;0;Sistema Electrico / Bateria
+35224;3;227;1;0;0;1;0;Desgaste de Frenos
+11251;0;132;0;0;0;0;0;Mantenimiento Preventivo
+28490;9;166;0;0;0;1;0;Sistema Electrico / Bateria
+84839;13;124;0;1;1;1;1;Carburacion / Inyeccion
+33322;9;180;1;1;0;0;0;Desgaste de Frenos
+49919;9;96;1;1;0;0;0;Desgaste de Frenos
+11661;2;134;0;0;0;0;0;Mantenimiento Preventivo
+9313;4;294;0;0;0;1;0;Sistema Electrico / Bateria
+31290;4;151;1;0;0;0;0;Desgaste de Frenos
+17713;9;219;0;0;0;0;0;Desgaste de Frenos
+22806;14;224;0;0;1;0;1;Carburacion / Inyeccion
+18358;0;77;0;0;0;0;0;Mantenimiento Preventivo
+45004;11;340;0;0;1;0;1;Carburacion / Inyeccion
+7959;1;44;0;0;0;0;0;Mantenimiento Preventivo
+24104;9;179;1;1;0;0;0;Desgaste de Frenos
+49572;2;198;1;0;0;0;0;Desgaste de Frenos
+51121;5;94;1;1;0;0;0;Desgaste de Frenos
+77848;8;116;1;1;0;0;0;Transmision / Kit de Arrastre
+11513;0;109;0;0;0;0;0;Mantenimiento Preventivo
+47818;7;287;0;0;1;1;1;Carburacion / Inyeccion
+29579;6;235;1;0;0;0;0;Desgaste de Frenos
+33168;14;171;0;1;0;0;0;Transmision / Kit de Arrastre
+16288;5;214;1;0;0;0;0;Desgaste de Frenos
+34392;13;286;0;1;1;0;1;Carburacion / Inyeccion
+56196;8;302;0;1;0;1;0;Sistema Electrico / Bateria
+33876;4;295;1;1;0;0;0;Desgaste de Frenos
+40909;3;279;1;0;0;0;0;Desgaste de Frenos
+78188;11;312;0;1;1;0;1;Transmision / Kit de Arrastre
+45515;10;259;1;0;0;1;0;Sistema Electrico / Bateria
+23776;3;235;0;0;1;1;1;Carburacion / Inyeccion
+47469;12;253;0;1;0;0;1;Transmision / Kit de Arrastre
+12651;3;69;0;0;0;0;0;Mantenimiento Preventivo
+25876;6;201;0;1;1;0;1;Carburacion / Inyeccion
+53921;3;168;1;1;0;0;0;Desgaste de Frenos
+20353;2;273;0;0;0;1;0;Sistema Electrico / Bateria
+4930;2;53;0;0;0;0;0;Mantenimiento Preventivo
+25209;11;224;0;1;1;0;0;Transmision / Kit de Arrastre
+44543;11;228;1;0;0;0;0;Desgaste de Frenos
+61790;9;138;1;0;0;0;0;Desgaste de Frenos
+34317;7;259;1;1;0;0;1;Desgaste de Frenos
+45189;6;255;0;1;0;0;1;Transmision / Kit de Arrastre
+31348;13;154;0;0;1;0;1;Carburacion / Inyeccion
+32146;3;201;0;1;0;1;0;Sistema Electrico / Bateria
+35758;9;146;1;0;1;0;1;Carburacion / Inyeccion
+61843;14;127;0;0;1;0;1;Carburacion / Inyeccion
+38496;2;251;0;1;0;1;0;Sistema Electrico / Bateria
+28296;7;235;0;1;0;0;1;Transmision / Kit de Arrastre
+28636;10;164;1;0;0;0;0;Desgaste de Frenos
+24988;4;216;0;1;1;0;1;Carburacion / Inyeccion
+11416;0;74;0;1;0;0;0;Mantenimiento Preventivo
+47631;8;117;0;1;0;0;0;Transmision / Kit de Arrastre
+20345;4;93;0;0;0;0;0;Mantenimiento Preventivo
+53048;13;317;1;1;0;1;1;Transmision / Kit de Arrastre
+53703;8;156;0;0;0;1;1;Sistema Electrico / Bateria
+42269;12;245;0;0;1;1;1;Carburacion / Inyeccion
+74048;12;338;1;1;0;0;1;Transmision / Kit de Arrastre
+58216;5;304;1;1;0;0;0;Transmision / Kit de Arrastre
+5382;1;79;0;0;0;0;0;Mantenimiento Preventivo
+44189;4;192;0;1;0;1;0;Sistema Electrico / Bateria
+56851;8;188;0;0;1;0;1;Carburacion / Inyeccion
+47114;3;188;0;1;0;0;0;Transmision / Kit de Arrastre
+44688;5;280;0;1;1;0;1;Transmision / Kit de Arrastre
+15099;2;134;0;0;0;0;0;Mantenimiento Preventivo
+64414;9;115;0;1;0;0;0;Transmision / Kit de Arrastre
+33781;7;224;1;0;0;0;0;Desgaste de Frenos
+30975;7;200;0;0;0;0;0;Desgaste de Frenos
+71415;7;111;0;0;0;1;1;Sistema Electrico / Bateria
+50085;4;131;1;0;0;0;0;Desgaste de Frenos
+56967;4;242;0;1;0;0;0;Transmision / Kit de Arrastre
+33146;5;288;0;0;0;0;1;Transmision / Kit de Arrastre
+23519;7;275;1;1;0;0;0;Desgaste de Frenos
+68821;14;267;0;0;1;0;1;Carburacion / Inyeccion
+3110;4;148;0;0;0;0;0;Mantenimiento Preventivo
+49986;9;208;0;0;0;1;0;Sistema Electrico / Bateria
+40899;5;124;0;0;0;1;0;Sistema Electrico / Bateria
+66703;3;215;1;1;0;0;0;Transmision / Kit de Arrastre
+68609;12;287;1;1;0;0;0;Transmision / Kit de Arrastre
+48955;5;212;0;0;0;1;0;Sistema Electrico / Bateria
+51282;6;95;1;0;0;0;1;Desgaste de Frenos
+51194;10;222;1;1;0;1;0;Sistema Electrico / Bateria
+25405;9;279;0;1;0;0;1;Transmision / Kit de Arrastre
+81961;11;238;0;0;1;0;1;Carburacion / Inyeccion
+25310;11;122;0;0;0;1;0;Sistema Electrico / Bateria
+25743;7;147;0;0;0;1;0;Sistema Electrico / Bateria
+73347;3;215;0;1;0;0;0;Transmision / Kit de Arrastre
+56977;6;226;1;0;0;0;0;Desgaste de Frenos
+43643;13;99;0;0;0;1;0;Sistema Electrico / Bateria
+23930;2;156;1;0;0;0;1;Desgaste de Frenos
+42033;9;116;1;1;0;0;1;Desgaste de Frenos
+33989;11;174;1;0;0;1;0;Desgaste de Frenos
+5284;2;75;0;1;0;0;0;Mantenimiento Preventivo
+76955;4;228;0;1;0;0;1;Transmision / Kit de Arrastre
+41202;4;238;1;0;0;0;0;Desgaste de Frenos
+36597;11;218;0;0;1;0;1;Carburacion / Inyeccion
+13351;4;110;0;0;0;0;0;Mantenimiento Preventivo
+18500;1;45;0;0;0;0;0;Mantenimiento Preventivo
+18112;3;135;0;0;0;0;0;Mantenimiento Preventivo
+52063;3;201;0;1;0;1;0;Sistema Electrico / Bateria
+20767;4;181;0;0;1;0;1;Carburacion / Inyeccion
+32987;11;180;1;0;1;1;1;Carburacion / Inyeccion
+30075;10;311;0;1;0;0;0;Transmision / Kit de Arrastre
+39836;2;310;0;0;0;1;0;Sistema Electrico / Bateria
+55677;14;255;0;0;1;1;1;Carburacion / Inyeccion
+62332;10;217;0;1;0;0;0;Transmision / Kit de Arrastre
+26487;9;247;1;1;0;0;0;Desgaste de Frenos
+70468;14;167;0;1;0;0;0;Transmision / Kit de Arrastre
+25951;5;195;0;0;1;0;1;Carburacion / Inyeccion
+45811;3;195;0;1;0;0;0;Transmision / Kit de Arrastre
+26948;7;223;1;1;0;0;0;Desgaste de Frenos
+4694;2;67;0;0;0;0;0;Mantenimiento Preventivo
+62479;10;251;0;1;0;0;0;Transmision / Kit de Arrastre
+72153;8;153;0;0;1;0;1;Carburacion / Inyeccion
+37401;3;213;0;1;0;0;1;Transmision / Kit de Arrastre
+14813;1;30;0;0;0;0;0;Mantenimiento Preventivo
+60490;12;285;0;1;0;0;1;Transmision / Kit de Arrastre
+4563;4;51;1;0;0;0;0;Mantenimiento Preventivo
+62416;3;112;1;0;1;1;0;Sistema Electrico / Bateria
+58518;6;273;0;1;0;0;1;Transmision / Kit de Arrastre
+62017;3;228;0;0;1;0;1;Carburacion / Inyeccion
+60843;5;258;1;0;0;0;0;Desgaste de Frenos
+42868;11;327;0;1;0;0;1;Transmision / Kit de Arrastre
+57984;13;239;0;1;0;0;1;Transmision / Kit de Arrastre
+16897;4;263;1;0;0;0;0;Desgaste de Frenos
+22421;7;153;1;0;0;0;0;Desgaste de Frenos
+8431;2;67;1;1;0;0;0;Mantenimiento Preventivo
+36597;4;125;0;1;1;0;1;Transmision / Kit de Arrastre
+4959;2;111;0;0;0;0;0;Mantenimiento Preventivo
+16952;1;127;0;0;0;0;0;Mantenimiento Preventivo
+39067;7;150;1;0;0;0;0;Desgaste de Frenos
+24435;8;214;0;1;0;1;1;Sistema Electrico / Bateria
+26116;9;342;0;0;0;0;1;Carburacion / Inyeccion
+19149;10;312;0;0;0;1;0;Sistema Electrico / Bateria
+58601;2;152;0;0;0;1;0;Sistema Electrico / Bateria
+83823;11;217;0;1;0;0;1;Transmision / Kit de Arrastre
+23936;7;124;1;1;0;0;0;Desgaste de Frenos
+20869;2;115;0;0;0;0;0;Mantenimiento Preventivo
+20302;1;86;1;0;0;0;0;Mantenimiento Preventivo
+27533;4;296;0;0;0;0;0;Transmision / Kit de Arrastre
+40068;13;201;0;0;1;1;1;Carburacion / Inyeccion
+7565;2;50;0;0;0;0;0;Mantenimiento Preventivo
+49066;13;96;0;0;0;1;0;Sistema Electrico / Bateria
+21976;11;152;0;0;1;1;1;Carburacion / Inyeccion
+47368;6;236;1;1;1;0;0;Carburacion / Inyeccion
+10977;1;83;1;0;0;0;0;Mantenimiento Preventivo
+36636;7;137;1;1;1;0;1;Carburacion / Inyeccion
+23814;9;272;1;0;0;0;0;Desgaste de Frenos
+28412;9;248;1;1;0;0;0;Transmision / Kit de Arrastre
+11142;1;113;0;0;0;0;0;Mantenimiento Preventivo
+9676;12;200;0;0;0;1;0;Sistema Electrico / Bateria
+74205;12;141;0;1;0;0;0;Transmision / Kit de Arrastre
+45735;4;193;0;0;0;1;0;Sistema Electrico / Bateria
+19413;6;138;0;0;0;1;0;Sistema Electrico / Bateria
+43842;5;182;1;0;0;0;0;Desgaste de Frenos
+47149;2;234;0;1;0;1;1;Sistema Electrico / Bateria
+79500;9;168;0;0;1;0;1;Carburacion / Inyeccion
+34249;8;140;0;0;0;0;0;Desgaste de Frenos
+83368;8;259;0;1;0;0;1;Transmision / Kit de Arrastre
+47974;9;194;0;1;0;0;1;Transmision / Kit de Arrastre
+26837;6;152;1;0;0;0;0;Desgaste de Frenos
+11484;1;62;0;0;0;0;0;Mantenimiento Preventivo
+14839;2;128;0;0;1;0;0;Mantenimiento Preventivo
+84363;7;226;0;0;1;0;0;Carburacion / Inyeccion
+28629;3;289;0;0;0;1;1;Sistema Electrico / Bateria
+73202;9;257;0;1;0;1;1;Transmision / Kit de Arrastre
+14050;2;256;1;0;0;0;0;Desgaste de Frenos
+26440;10;199;0;1;0;0;1;Transmision / Kit de Arrastre
+27280;6;208;0;0;0;1;0;Sistema Electrico / Bateria
+42104;12;139;0;0;1;1;1;Carburacion / Inyeccion
+56754;8;194;1;0;0;0;0;Desgaste de Frenos
+36559;11;282;0;1;0;0;0;Transmision / Kit de Arrastre
+69289;15;292;0;0;1;1;1;Carburacion / Inyeccion
+13656;3;44;1;0;0;0;0;Mantenimiento Preventivo
+84216;13;303;0;1;1;0;1;Carburacion / Inyeccion
+51463;3;303;0;0;0;0;0;Sistema Electrico / Bateria
+21829;8;238;1;0;0;0;0;Desgaste de Frenos
+16383;2;94;0;0;0;0;1;Mantenimiento Preventivo
+59180;4;268;1;0;0;0;0;Desgaste de Frenos
+81173;8;233;0;1;0;0;1;Transmision / Kit de Arrastre
+61217;4;294;1;1;0;0;0;Desgaste de Frenos
+84928;4;163;0;1;0;0;0;Transmision / Kit de Arrastre
+41344;4;126;0;1;0;0;1;Transmision / Kit de Arrastre
+84512;7;136;0;1;0;0;1;Transmision / Kit de Arrastre
+38694;4;99;1;1;0;1;0;Desgaste de Frenos
+24925;3;71;0;1;0;1;0;Sistema Electrico / Bateria
+39561;4;137;1;0;0;0;0;Desgaste de Frenos
+49774;7;191;0;1;0;0;0;Transmision / Kit de Arrastre
+32063;7;263;0;1;0;0;0;Transmision / Kit de Arrastre
+52440;11;198;1;0;0;0;0;Desgaste de Frenos
+59728;9;232;0;0;0;0;0;Transmision / Kit de Arrastre
+39539;7;164;0;1;0;0;0;Transmision / Kit de Arrastre
+33856;9;156;1;0;0;0;0;Desgaste de Frenos
+60623;11;190;1;0;0;0;0;Desgaste de Frenos
+64960;3;213;0;0;0;1;1;Sistema Electrico / Bateria
+8838;1;141;0;0;0;0;0;Mantenimiento Preventivo
+57148;4;164;0;0;1;0;1;Carburacion / Inyeccion
+26102;8;220;1;0;0;0;0;Desgaste de Frenos
+18705;2;180;1;0;0;0;0;Desgaste de Frenos
+47700;5;140;1;0;0;0;1;Desgaste de Frenos
+64215;13;306;1;1;0;1;0;Transmision / Kit de Arrastre
+56816;9;282;0;1;1;1;1;Carburacion / Inyeccion
+75615;4;284;1;1;0;0;0;Transmision / Kit de Arrastre
+5622;1;87;0;0;0;0;0;Mantenimiento Preventivo
+67107;3;141;0;0;1;0;1;Carburacion / Inyeccion
+51964;7;249;1;0;0;0;0;Desgaste de Frenos
+10465;1;49;1;0;0;0;0;Mantenimiento Preventivo
+74516;9;161;0;1;0;1;1;Transmision / Kit de Arrastre
+43230;8;292;0;1;0;0;1;Transmision / Kit de Arrastre
+39061;10;148;1;0;0;1;0;Desgaste de Frenos
+67710;9;244;0;0;0;1;0;Sistema Electrico / Bateria
+55366;11;237;0;0;0;0;1;Carburacion / Inyeccion
+53696;4;94;1;0;0;1;0;Desgaste de Frenos
+74636;4;330;0;0;1;0;1;Carburacion / Inyeccion
+57536;12;303;0;1;0;0;1;Transmision / Kit de Arrastre
+38594;6;151;1;0;1;0;1;Carburacion / Inyeccion
+41309;6;189;0;0;0;1;1;Carburacion / Inyeccion
+76316;10;228;0;1;0;0;1;Transmision / Kit de Arrastre
+47284;2;149;1;0;0;0;0;Desgaste de Frenos
+33338;10;120;1;0;0;0;0;Desgaste de Frenos
+36002;4;307;0;0;0;1;0;Sistema Electrico / Bateria
+61945;4;110;0;1;0;0;1;Sistema Electrico / Bateria
+19687;10;177;1;1;0;0;1;Desgaste de Frenos
+43485;11;108;1;0;0;0;0;Desgaste de Frenos
+75210;13;341;0;0;1;0;1;Carburacion / Inyeccion
+51471;10;249;1;0;0;0;1;Desgaste de Frenos
+65816;12;316;0;0;1;0;1;Carburacion / Inyeccion
+33859;8;300;0;0;0;1;0;Sistema Electrico / Bateria
+12441;0;54;0;0;0;0;0;Mantenimiento Preventivo
+71409;10;176;0;0;1;0;1;Carburacion / Inyeccion
+53160;13;142;0;0;1;0;1;Carburacion / Inyeccion
+7761;1;119;0;0;0;1;1;Mantenimiento Preventivo
+27741;4;125;0;1;1;0;0;Transmision / Kit de Arrastre
+41827;3;102;0;0;0;1;0;Sistema Electrico / Bateria
+52467;2;105;1;0;0;1;0;Sistema Electrico / Bateria
+60385;2;227;1;0;0;0;0;Desgaste de Frenos
+21109;2;168;1;0;0;1;1;Desgaste de Frenos
+12397;2;116;0;0;0;0;0;Mantenimiento Preventivo
+13163;3;115;0;0;0;1;0;Sistema Electrico / Bateria
+17357;6;257;1;0;0;0;1;Desgaste de Frenos
+21775;6;208;1;0;0;0;0;Desgaste de Frenos
+63992;3;177;1;0;0;0;0;Desgaste de Frenos
+40467;11;337;0;0;1;0;1;Carburacion / Inyeccion
+50019;5;275;0;0;0;1;0;Sistema Electrico / Bateria
+18783;3;87;0;0;0;0;0;Mantenimiento Preventivo
+4798;3;51;0;0;0;0;1;Mantenimiento Preventivo
+43018;7;270;1;0;0;1;0;Sistema Electrico / Bateria
+63383;6;279;1;1;0;0;0;Transmision / Kit de Arrastre
+49455;2;96;1;0;0;0;0;Desgaste de Frenos
+29426;5;143;0;0;0;1;0;Sistema Electrico / Bateria
+51192;8;127;1;0;0;0;0;Desgaste de Frenos
+21717;9;107;0;1;0;1;0;Sistema Electrico / Bateria
+47794;5;296;0;0;0;1;0;Sistema Electrico / Bateria
+47546;11;292;0;0;0;1;1;Sistema Electrico / Bateria
+57331;8;190;1;0;0;1;1;Sistema Electrico / Bateria
+16085;7;259;1;1;0;0;0;Desgaste de Frenos
+51152;4;242;0;0;1;1;1;Carburacion / Inyeccion
+8026;8;268;0;0;0;0;0;Sistema Electrico / Bateria
+10142;2;173;0;0;0;1;0;Sistema Electrico / Bateria
+34945;11;97;1;0;0;0;0;Desgaste de Frenos
+12549;3;229;0;0;0;1;0;Sistema Electrico / Bateria
+5207;3;66;0;0;0;0;1;Mantenimiento Preventivo
+84718;11;335;0;0;1;0;1;Carburacion / Inyeccion
+63089;4;320;0;1;0;0;1;Transmision / Kit de Arrastre
+30436;13;174;0;1;0;0;0;Transmision / Kit de Arrastre
+17600;10;267;1;0;0;0;0;Desgaste de Frenos
+26877;12;168;0;0;1;0;1;Carburacion / Inyeccion
+18212;8;160;1;0;0;0;0;Desgaste de Frenos
+17629;10;135;1;0;0;0;0;Desgaste de Frenos
+15492;0;86;0;0;0;0;0;Mantenimiento Preventivo
+67600;11;277;0;1;1;0;1;Carburacion / Inyeccion
+37285;12;147;0;0;0;1;0;Sistema Electrico / Bateria
+21351;3;323;0;0;1;1;1;Carburacion / Inyeccion
+16305;4;82;0;0;0;0;0;Mantenimiento Preventivo
+39837;3;284;1;1;0;0;0;Transmision / Kit de Arrastre
+39918;6;287;1;0;0;0;0;Desgaste de Frenos
+57693;2;278;1;1;0;1;0;Desgaste de Frenos
+27217;2;131;1;1;0;0;0;Desgaste de Frenos
+24869;6;285;0;1;1;0;0;Carburacion / Inyeccion
+33944;7;127;1;0;0;0;0;Desgaste de Frenos
+43688;6;110;0;1;0;0;0;Transmision / Kit de Arrastre
+79091;9;119;0;1;0;0;1;Transmision / Kit de Arrastre
+13989;1;140;0;0;0;0;0;Mantenimiento Preventivo
+27192;2;290;1;1;0;0;0;Desgaste de Frenos
+15272;7;243;1;0;0;0;0;Desgaste de Frenos
+64990;2;235;1;1;0;1;0;Desgaste de Frenos
+62636;11;298;0;0;1;1;1;Carburacion / Inyeccion
+33692;6;253;1;0;0;0;0;Desgaste de Frenos
+44027;11;214;1;0;0;0;0;Desgaste de Frenos
+70469;7;191;0;1;1;0;1;Carburacion / Inyeccion
+36179;4;243;0;1;0;0;0;Transmision / Kit de Arrastre
+47193;4;180;0;0;0;1;0;Sistema Electrico / Bateria
+56417;11;187;0;1;0;1;0;Sistema Electrico / Bateria
+49388;2;248;0;0;0;1;0;Sistema Electrico / Bateria
+51866;8;197;1;0;0;0;0;Desgaste de Frenos
+42780;4;212;0;0;0;1;1;Sistema Electrico / Bateria
+16838;10;213;0;0;0;1;0;Sistema Electrico / Bateria
+28035;5;122;1;0;0;0;0;Desgaste de Frenos
+77064;12;124;0;1;1;1;1;Carburacion / Inyeccion
+51538;3;237;0;0;0;1;0;Sistema Electrico / Bateria
+13265;3;50;0;0;0;1;0;Mantenimiento Preventivo
+20386;1;32;0;0;0;0;0;Mantenimiento Preventivo
+62817;8;333;0;1;0;0;1;Transmision / Kit de Arrastre
+28950;11;114;0;0;0;1;1;Sistema Electrico / Bateria
+19717;2;146;1;0;0;0;0;Desgaste de Frenos
