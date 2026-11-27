@@ -38,7 +38,7 @@ router = APIRouter(prefix="/api")
 
 
 class NuevoClienteKMeans(BaseModel):
-    Edad: float = Field(default=28, ge=18, le=70)
+    Placa: str = Field(default="ABC-123", max_length=15)
     Kilometraje: float = Field(default=18450, ge=0, le=90000)
     AntiguedadMoto: float = Field(default=4, ge=0, le=18)
     VisitasAnuales: float = Field(default=4, ge=1, le=12)
@@ -47,7 +47,7 @@ class NuevoClienteKMeans(BaseModel):
 
 
 class KMeansAnalyzeRequest(BaseModel):
-    k: int = Field(default=4, ge=2, le=10)
+    k: int = Field(default=3, ge=2, le=10)
     nuevo_cliente: Optional[NuevoClienteKMeans] = None
 
 
@@ -79,7 +79,7 @@ def kmeans_analyze(payload: KMeansAnalyzeRequest):
 
 
 @router.get("/kmeans/export-csv")
-def kmeans_export_csv(k: int = Query(default=4, ge=2, le=10)):
+def kmeans_export_csv(k: int = Query(default=3, ge=2, le=10)):
     csv_text = exportar_csv_anonimizado(k=k)
     return StreamingResponse(
         io.StringIO(csv_text),

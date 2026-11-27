@@ -24,7 +24,34 @@ export class SupabaseService {
   );
 
   constructor() {
-    this.supabase = createClient(environment.supabaseUrl, environment.supabaseAnonKey);
+    this.supabase = createClient(environment.supabaseUrl, environment.supabaseAnonKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    });
+  }
+
+  private formatearError(contexto: string, err: unknown): Error {
+    if (err && typeof err === 'object') {
+      const e = err as { message?: string; details?: string; hint?: string; code?: string };
+      const partes = [
+        e.message || 'Error desconocido en Supabase',
+        e.details ? `Detalle: ${e.details}` : '',
+        e.hint ? `Sugerencia: ${e.hint}` : '',
+        e.code ? `(Código: ${e.code})` : '',
+      ].filter(Boolean);
+      return new Error(`${contexto}: ${partes.join(' · ')}`);
+    }
+    return new Error(`${contexto}: ${String(err)}`);
+  }
+
+  private generarSufijoUnico(): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID().slice(0, 6).toUpperCase();
+    }
+    return Math.random().toString(36).substring(2, 8).toUpperCase();
   }
 
   cambiarRol(rol: RolUsuario): void {
@@ -52,7 +79,7 @@ export class SupabaseService {
       `)
       .order('fecha_ingreso', { ascending: false });
 
-    if (error) throw error;
+    if (error) throw this.formatearError('Error al obtener órdenes', error);
     return (data || []) as OrdenServicio[];
   }
 
@@ -78,8 +105,7 @@ export class SupabaseService {
   async registrarRecepcionCompleta(payload: {
     nombre_completo: string;
     telefono: string;
-    email: string;
-    edad: number;
+    email?: string;
     placa: string;
     tipo: 'Moto' | 'Auto';
     marca_modelo: string;
@@ -87,57 +113,75 @@ export class SupabaseService {
     kilometraje_actual: number;
     motivo_ingreso: string;
     tecnico_nombre: string;
-    sintomas_cliente: SintomasCliente;
+    sintomas_cliente: SintomasCliente & { dias_sin_mantenimiento?: number };
   }): Promise<OrdenServicio> {
     const placaNorm = payload.placa.trim().toUpperCase();
+    const tipoNorm: 'Moto' | 'Auto' = payload.tipo === 'Auto' ? 'Auto' : 'Moto';
+    const kmNorm = Math.max(0, Math.round(Number(payload.kilometraje_actual) || 0));
+    const anioNorm = Math.min(2027, Math.max(1980, Math.round(Number(payload.anio_fabricacion) || 2022)));
 
-    const { data: vehiculoExistente } = await this.supabase
+    const { data: vehiculoExistente, error: errBusq } = await this.supabase
       .from('vehiculos')
       .select('id, cliente_id')
       .eq('placa', placaNorm)
       .maybeSingle();
 
+    if (errBusq) {
+      throw this.formatearError('Error verificando placa en Supabase', errBusq);
+    }
+
     let vehiculoId = vehiculoExistente?.id;
 
     if (!vehiculoId) {
-      const anonCode = `CLI-ANON-${Math.floor(100 + Math.random() * 899)}`;
+      const anonCode = `CLI-ANON-${this.generarSufijoUnico()}`;
       const { data: clienteNuevo, error: errCli } = await this.supabase
         .from('clientes')
         .insert({
           cliente_id_anonimo: anonCode,
           nombre_completo: payload.nombre_completo.trim(),
           telefono: payload.telefono.trim(),
-          email: payload.email.trim() || null,
-          edad: payload.edad,
+          email: payload.email?.trim() || null,
         })
         .select('id')
         .single();
 
-      if (errCli) throw errCli;
+      if (errCli) {
+        throw this.formatearError('Error registrando cliente', errCli);
+      }
 
       const { data: vehiculoNuevo, error: errVeh } = await this.supabase
         .from('vehiculos')
         .insert({
           cliente_id: clienteNuevo.id,
           placa: placaNorm,
-          tipo: payload.tipo,
+          tipo: tipoNorm,
           marca_modelo: payload.marca_modelo.trim(),
-          anio_fabricacion: payload.anio_fabricacion,
-          kilometraje_actual: payload.kilometraje_actual,
+          anio_fabricacion: anioNorm,
+          kilometraje_actual: kmNorm,
         })
         .select('id')
         .single();
 
-      if (errVeh) throw errVeh;
+      if (errVeh) {
+        throw this.formatearError('Error registrando vehículo', errVeh);
+      }
       vehiculoId = vehiculoNuevo.id;
     } else {
-      await this.supabase
+      const { error: errUpdVeh } = await this.supabase
         .from('vehiculos')
-        .update({ kilometraje_actual: payload.kilometraje_actual })
+        .update({
+          kilometraje_actual: kmNorm,
+          marca_modelo: payload.marca_modelo.trim(),
+          anio_fabricacion: anioNorm,
+        })
         .eq('id', vehiculoId);
+
+      if (errUpdVeh) {
+        throw this.formatearError('Error actualizando vehículo existente', errUpdVeh);
+      }
     }
 
-    const codigoOrden = `OS-2026-${Math.floor(1000 + Math.random() * 8999)}`;
+    const codigoOrden = `OS-2026-${this.generarSufijoUnico()}`;
     const { data: ordenCreada, error: errOrd } = await this.supabase
       .from('ordenes_servicio')
       .insert({
@@ -162,7 +206,9 @@ export class SupabaseService {
       .select()
       .single();
 
-    if (errOrd) throw errOrd;
+    if (errOrd) {
+      throw this.formatearError('Error creando orden de servicio', errOrd);
+    }
     return ordenCreada as OrdenServicio;
   }
 
@@ -189,12 +235,12 @@ export class SupabaseService {
       })
       .eq('id', ordenId);
 
-    if (error) throw error;
+    if (error) throw this.formatearError('Error actualizando orden', error);
   }
 
   async agregarDetalleOrden(detalle: OrdenDetalle): Promise<void> {
     const { error } = await this.supabase.from('orden_detalles').insert(detalle);
-    if (error) throw error;
+    if (error) throw this.formatearError('Error agregando detalle a la orden', error);
   }
 
   async obtenerBitacora(): Promise<BitacoraAuditoria[]> {
@@ -204,7 +250,7 @@ export class SupabaseService {
       .order('fecha', { ascending: false })
       .limit(50);
 
-    if (error) throw error;
+    if (error) throw this.formatearError('Error cargando bitácora', error);
     return (data || []) as BitacoraAuditoria[];
   }
 

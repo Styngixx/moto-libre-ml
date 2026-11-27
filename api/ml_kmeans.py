@@ -13,7 +13,6 @@ from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import StandardScaler
 
 COLUMNAS = [
-    "Edad",
     "Kilometraje",
     "AntiguedadMoto",
     "VisitasAnuales",
@@ -22,7 +21,6 @@ COLUMNAS = [
 ]
 
 RANGOS = {
-    "Edad": (18, 70),
     "Kilometraje": (0, 90000),
     "AntiguedadMoto": (0, 18),
     "VisitasAnuales": (1, 12),
@@ -37,28 +35,24 @@ def _generar_dataset_clientes_sintetico(ruta_destino: str, n: int = 120, seed: i
     for i in range(n):
         perfil = i % 4
         if perfil == 0:
-            edad = int(rng.integers(22, 38))
             km = int(rng.integers(35000, 88000))
             antig = int(rng.integers(2, 8))
             visitas = int(rng.integers(7, 12))
             gasto = float(np.round(rng.uniform(110, 290), 1))
             dias = int(rng.integers(5, 45))
         elif perfil == 1:
-            edad = int(rng.integers(32, 62))
             km = int(rng.integers(45000, 89000))
             antig = int(rng.integers(8, 17))
             visitas = int(rng.integers(3, 7))
             gasto = float(np.round(rng.uniform(450, 1350), 1))
             dias = int(rng.integers(20, 110))
         elif perfil == 2:
-            edad = int(rng.integers(25, 55))
             km = int(rng.integers(12000, 50000))
             antig = int(rng.integers(3, 12))
             visitas = int(rng.integers(1, 3))
             gasto = float(np.round(rng.uniform(80, 260), 1))
             dias = int(rng.integers(190, 360))
         else:
-            edad = int(rng.integers(24, 50))
             km = int(rng.integers(4000, 32000))
             antig = int(rng.integers(1, 6))
             visitas = int(rng.integers(3, 6))
@@ -67,7 +61,6 @@ def _generar_dataset_clientes_sintetico(ruta_destino: str, n: int = 120, seed: i
 
         filas.append([
             f"CLI-ANON-{i + 1:03d}",
-            edad,
             km,
             antig,
             visitas,
@@ -130,7 +123,7 @@ def obtener_datos_codo() -> Dict[str, Any]:
     }
 
 
-def analizar_kmeans(k: int, nuevo_cliente: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+def analizar_kmeans(k: int, nuevo_cliente: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     df = cargar_dataset_clientes()
     k = min(k, max(2, len(df) - 1))
     X = df[COLUMNAS].copy()
@@ -211,6 +204,7 @@ def analizar_kmeans(k: int, nuevo_cliente: Optional[Dict[str, float]] = None) ->
     }
 
     if nuevo_cliente is not None:
+        placa = str(nuevo_cliente.get("Placa") or "ABC-123").strip().upper()
         fila_df = pd.DataFrame(
             [[float(nuevo_cliente[col]) for col in COLUMNAS]],
             columns=COLUMNAS,
@@ -246,7 +240,6 @@ def analizar_kmeans(k: int, nuevo_cliente: Optional[Dict[str, float]] = None) ->
             etiqueta_segmento = "Regular / Preventivo Estándar"
 
         perfil_cluster = {
-            "Edad": round(float(grupo["Edad"].mean()), 1),
             "Kilometraje": round(float(grupo["Kilometraje"].mean()), 0),
             "AntiguedadMoto": round(float(grupo["AntiguedadMoto"].mean()), 1),
             "VisitasAnuales": round(float(grupo["VisitasAnuales"].mean()), 1),
@@ -255,6 +248,7 @@ def analizar_kmeans(k: int, nuevo_cliente: Optional[Dict[str, float]] = None) ->
         }
 
         resultado["evaluacion_nuevo_cliente"] = {
+            "placa": placa,
             "cluster_predicho": cluster_predicho,
             "etiqueta_segmento": etiqueta_segmento,
             "coordenadas_pca_cliente": {

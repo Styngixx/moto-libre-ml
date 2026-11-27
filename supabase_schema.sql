@@ -20,7 +20,6 @@ CREATE TABLE IF NOT EXISTS public.clientes (
     nombre_completo TEXT NOT NULL,
     telefono TEXT NOT NULL,
     email TEXT,
-    edad INT CHECK (edad BETWEEN 18 AND 90),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -31,7 +30,7 @@ CREATE TABLE IF NOT EXISTS public.vehiculos (
     placa TEXT UNIQUE NOT NULL,
     tipo TEXT NOT NULL CHECK (tipo IN ('Moto', 'Auto')),
     marca_modelo TEXT NOT NULL,
-    anio_fabricacion INT NOT NULL CHECK (anio_fabricacion BETWEEN 1990 AND 2027),
+    anio_fabricacion INT NOT NULL CHECK (anio_fabricacion BETWEEN 1980 AND 2027),
     kilometraje_actual INT NOT NULL DEFAULT 0 CHECK (kilometraje_actual >= 0),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -168,16 +167,16 @@ CREATE POLICY "Gestion perfiles jefe" ON public.usuarios_perfil FOR ALL USING (t
 CREATE POLICY "Lectura bitacora" ON public.bitacora_auditoria FOR SELECT USING (true);
 CREATE POLICY "Insercion bitacora trigger" ON public.bitacora_auditoria FOR INSERT WITH CHECK (true);
 
--- 9. DATOS SEMILLA REALISTAS (INCLUYE CASO DE REFERENCIA MOTOLIBRE + 15 HISTÓRICOS)
-INSERT INTO public.clientes (id, cliente_id_anonimo, nombre_completo, telefono, email, edad) VALUES
-('11111111-1111-1111-1111-111111111101', 'CLI-ANON-001', 'María Fernanda Rojas', '987654321', 'mf.rojas@email.com', 28),
-('11111111-1111-1111-1111-111111111102', 'CLI-ANON-002', 'Carlos Alberto Quispe', '945112233', 'cquispe@email.com', 34),
-('11111111-1111-1111-1111-111111111103', 'CLI-ANON-003', 'Jorge Luis Huamán', '912334455', 'jhuaman@email.com', 41),
-('11111111-1111-1111-1111-111111111104', 'CLI-ANON-004', 'Lucía Elena Mendoza', '998877665', 'lmendoza@email.com', 26),
-('11111111-1111-1111-1111-111111111105', 'CLI-ANON-005', 'Roberto Carlos Paredes', '956443322', 'rparedes@email.com', 47),
-('11111111-1111-1111-1111-111111111106', 'CLI-ANON-006', 'Diana Sofía Vargas', '934556677', 'dvargas@email.com', 31),
-('11111111-1111-1111-1111-111111111107', 'CLI-ANON-007', 'Miguel Ángel Salazar', '976543210', 'msalazar@email.com', 39),
-('11111111-1111-1111-1111-111111111108', 'CLI-ANON-008', 'Paola Andrea Torres', '965432189', 'ptorres@email.com', 29)
+-- 9. DATOS SEMILLA REALISTAS
+INSERT INTO public.clientes (id, cliente_id_anonimo, nombre_completo, telefono, email) VALUES
+('11111111-1111-1111-1111-111111111101', 'CLI-ANON-001', 'María Fernanda Rojas', '987654321', 'mf.rojas@email.com'),
+('11111111-1111-1111-1111-111111111102', 'CLI-ANON-002', 'Carlos Alberto Quispe', '945112233', 'cquispe@email.com'),
+('11111111-1111-1111-1111-111111111103', 'CLI-ANON-003', 'Jorge Luis Huamán', '912334455', 'jhuaman@email.com'),
+('11111111-1111-1111-1111-111111111104', 'CLI-ANON-004', 'Lucía Elena Mendoza', '998877665', 'lmendoza@email.com'),
+('11111111-1111-1111-1111-111111111105', 'CLI-ANON-005', 'Roberto Carlos Paredes', '956443322', 'rparedes@email.com'),
+('11111111-1111-1111-1111-111111111106', 'CLI-ANON-006', 'Diana Sofía Vargas', '934556677', 'dvargas@email.com'),
+('11111111-1111-1111-1111-111111111107', 'CLI-ANON-007', 'Miguel Ángel Salazar', '976543210', 'msalazar@email.com'),
+('11111111-1111-1111-1111-111111111108', 'CLI-ANON-008', 'Paola Andrea Torres', '965432189', 'ptorres@email.com')
 ON CONFLICT (cliente_id_anonimo) DO NOTHING;
 
 INSERT INTO public.vehiculos (id, cliente_id, placa, tipo, marca_modelo, anio_fabricacion, kilometraje_actual) VALUES

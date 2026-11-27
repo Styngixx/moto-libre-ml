@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-  supabaseUrl: 'https://tu-proyecto.supabase.co',
-  supabaseAnonKey: 'tu_anon_public_key_aqui',
+  supabaseUrl: 'https://byecmhxhfikarobaydww.supabase.co',
+  supabaseAnonKey: 'sb_publishable_bYTiAne55vH70HU6PPaQhA_wRlkZZ2A',
   apiUrl: 'http://localhost:8000/api'
 };

@@ -16,7 +16,6 @@ export interface Cliente {
   nombre_completo: string;
   telefono: string;
   email?: string;
-  edad?: number;
   created_at?: string;
 }
 
@@ -168,7 +167,7 @@ export interface KMeansElbowResponse {
 }
 
 export interface NuevoClienteKMeans {
-  Edad: number;
+  Placa: string;
   Kilometraje: number;
   AntiguedadMoto: number;
   VisitasAnuales: number;
@@ -197,6 +196,7 @@ export interface KMeansAnalyzeResponse {
     cluster: number;
   }[];
   evaluacion_nuevo_cliente: {
+    placa: string;
     cluster_predicho: number;
     etiqueta_segmento: string;
     coordenadas_pca_cliente: { x: number; y: number };

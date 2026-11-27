@@ -5,6 +5,7 @@ import {
   OnDestroy,
   OnInit,
   ViewChild,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -112,42 +113,48 @@ import {
         <div class="lg:col-span-7 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <div class="flex flex-wrap gap-2">
             <button
+              type="button"
               (click)="cambiarTab('probabilidades')"
-              [ngClass]="tabActiva() === 'probabilidades' ? 'bg-[#1D63DC] text-white' : ''"
-              class="px-3 py-1.5 rounded-lg text-xs font-bold border dark:border-slate-700"
+              [ngClass]="tabActiva() === 'probabilidades' ? 'bg-[#1D63DC] text-white border-[#1D63DC]' : 'border-slate-300 dark:border-slate-700'"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border"
             >
               Probabilidades Triaje
             </button>
             <button
+              type="button"
               (click)="cambiarTab('confusion')"
-              [ngClass]="tabActiva() === 'confusion' ? 'bg-[#1D63DC] text-white' : ''"
-              class="px-3 py-1.5 rounded-lg text-xs font-bold border dark:border-slate-700"
+              [ngClass]="tabActiva() === 'confusion' ? 'bg-[#1D63DC] text-white border-[#1D63DC]' : 'border-slate-300 dark:border-slate-700'"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border"
             >
               Matriz de Confusión
             </button>
             <button
+              type="button"
               (click)="cambiarTab('fpfn')"
-              [ngClass]="tabActiva() === 'fpfn' ? 'bg-[#1D63DC] text-white' : ''"
-              class="px-3 py-1.5 rounded-lg text-xs font-bold border dark:border-slate-700"
+              [ngClass]="tabActiva() === 'fpfn' ? 'bg-[#1D63DC] text-white border-[#1D63DC]' : 'border-slate-300 dark:border-slate-700'"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border"
             >
-              Falsos Pos. / Neg.
+              Verdaderos y Falsos (VP/FP/FN/VN)
             </button>
             <button
+              type="button"
               (click)="cambiarTab('roc')"
-              [ngClass]="tabActiva() === 'roc' ? 'bg-[#1D63DC] text-white' : ''"
-              class="px-3 py-1.5 rounded-lg text-xs font-bold border dark:border-slate-700"
+              [ngClass]="tabActiva() === 'roc' ? 'bg-[#1D63DC] text-white border-[#1D63DC]' : 'border-slate-300 dark:border-slate-700'"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border"
             >
               Curva ROC (AUC)
             </button>
             <button
+              type="button"
               (click)="cambiarTab('importancia')"
-              [ngClass]="tabActiva() === 'importancia' ? 'bg-[#1D63DC] text-white' : ''"
-              class="px-3 py-1.5 rounded-lg text-xs font-bold border dark:border-slate-700"
+              [ngClass]="tabActiva() === 'importancia' ? 'bg-[#1D63DC] text-white border-[#1D63DC]' : 'border-slate-300 dark:border-slate-700'"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border"
             >
               Importancia Vars.
             </button>
           </div>
 
+          <!-- TAB 2: MATRIZ DE CONFUSIÓN MULTICLASE -->
           @if (tabActiva() === 'confusion' && metrics(); as m) {
             <div class="overflow-x-auto pt-2">
               <p class="text-xs font-bold mb-2">
@@ -163,10 +170,10 @@ import {
                   </tr>
                 </thead>
                 <tbody>
-                  @for (fila of m.matriz_confusion; track $index; let i =$index) {
+                  @for (fila of m.matriz_confusion; track $index; let i = $index) {
                     <tr>
                       <td class="p-2 border dark:border-slate-700 font-bold text-left">{{ m.etiquetas_cortas[i] }}</td>
-                      @for (celda of fila; track $index; let j =$index) {
+                      @for (celda of fila; track $index; let j = $index) {
                         <td
                           [ngClass]="{
                             'bg-[#1D63DC] text-white': i === j && celda > 0,
@@ -184,7 +191,113 @@ import {
             </div>
           }
 
-          <div [class.hidden]="tabActiva() === 'confusion'" class="relative h-80 w-full">
+          <!-- TAB 3: DIAGRAMA 2x2 VERDADEROS Y FALSOS POSITIVOS / NEGATIVOS -->
+          @if (tabActiva() === 'fpfn' && metrics(); as m) {
+            <div class="space-y-4 pt-1">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <p class="text-xs font-bold text-slate-600 dark:text-slate-300">
+                  Matriz de Clasificación Binaria (One-vs-Rest · n = {{ m.total_test }} pruebas)
+                </p>
+                <select
+                  [ngModel]="claseSeleccionadaVpFn()"
+                  (ngModelChange)="claseSeleccionadaVpFn.set($event)"
+                  class="px-3 py-1.5 rounded-lg border bg-white dark:bg-slate-800 dark:border-slate-700 text-xs font-bold"
+                >
+                  <option value="GLOBAL">Consolidado Todas las Clases</option>
+                  @for (c of m.metricas_clases; track c.clase) {
+                    <option [value]="c.clase">{{ c.etiqueta_corta }} ({{ c.clase }})</option>
+                  }
+                </select>
+              </div>
+
+              @if (cuadrantesVpFn(); as q) {
+                <div class="flex flex-col items-center justify-center py-2">
+                  <div class="flex items-stretch gap-3 w-full max-w-lg">
+                    <div class="flex items-center justify-center">
+                      <span
+                        style="writing-mode: vertical-rl; transform: rotate(180deg);"
+                        class="text-xs font-extrabold tracking-widest uppercase text-slate-800 dark:text-slate-200 select-none"
+                      >
+                        VALORES PREDICCIÓN
+                      </span>
+                    </div>
+
+                    <div class="flex flex-col justify-around text-[11px] font-bold text-slate-500 dark:text-slate-400 py-4">
+                      <span>Positivo (+)</span>
+                      <span>Negativo (-)</span>
+                    </div>
+
+                    <div class="flex-1 grid grid-cols-2 border-2 border-slate-800 dark:border-slate-600 rounded-lg overflow-hidden shadow-md">
+                      <div class="bg-[#4D7C32] text-white p-5 flex flex-col items-center justify-center text-center border-r border-b border-slate-800/60 min-h-[126px]">
+                        <span class="text-sm sm:text-base font-extrabold leading-tight">Verdaderos<br />Positivos (VP)</span>
+                        <span class="text-2xl font-mono font-black mt-1.5">{{ q.vp }}</span>
+                        <span class="text-[11px] opacity-90">Acierto positivo</span>
+                      </div>
+
+                      <div class="bg-[#DC2626] text-white p-5 flex flex-col items-center justify-center text-center border-b border-slate-800/60 min-h-[126px]">
+                        <span class="text-sm sm:text-base font-extrabold leading-tight">Falsos<br />Positivos (FP)</span>
+                        <span class="text-2xl font-mono font-black mt-1.5">{{ q.fp }}</span>
+                        <span class="text-[11px] opacity-90">Error Tipo I</span>
+                      </div>
+
+                      <div class="bg-[#DC2626] text-white p-5 flex flex-col items-center justify-center text-center border-r border-slate-800/60 min-h-[126px]">
+                        <span class="text-sm sm:text-base font-extrabold leading-tight">Falsos<br />Negativos (FN)</span>
+                        <span class="text-2xl font-mono font-black mt-1.5">{{ q.fn }}</span>
+                        <span class="text-[11px] opacity-90">Error Tipo II</span>
+                      </div>
+
+                      <div class="bg-[#4D7C32] text-white p-5 flex flex-col items-center justify-center text-center min-h-[126px]">
+                        <span class="text-sm sm:text-base font-extrabold leading-tight">Verdaderos<br />Negativos (VN)</span>
+                        <span class="text-2xl font-mono font-black mt-1.5">{{ q.vn }}</span>
+                        <span class="text-[11px] opacity-90">Acierto negativo</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="w-full max-w-lg pl-16 mt-2 text-center space-y-0.5">
+                    <div class="grid grid-cols-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      <span>Real Positivo (+)</span>
+                      <span>Real Negativo (-)</span>
+                    </div>
+                    <div class="text-xs font-extrabold tracking-widest uppercase text-slate-800 dark:text-slate-200">
+                      VALORES REALES
+                    </div>
+                  </div>
+                </div>
+              }
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-center border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100 dark:bg-slate-800">
+                      <th class="p-2 border dark:border-slate-700 text-left">Categoría</th>
+                      <th class="p-2 border dark:border-slate-700 text-[#4D7C32] dark:text-emerald-400 font-bold">VP</th>
+                      <th class="p-2 border dark:border-slate-700 text-[#DC2626] dark:text-rose-400 font-bold">FP</th>
+                      <th class="p-2 border dark:border-slate-700 text-[#DC2626] dark:text-rose-400 font-bold">FN</th>
+                      <th class="p-2 border dark:border-slate-700 text-[#4D7C32] dark:text-emerald-400 font-bold">VN</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (c of m.metricas_clases; track c.clase) {
+                      <tr
+                        (click)="claseSeleccionadaVpFn.set(c.clase)"
+                        [ngClass]="{ 'bg-blue-500/10': claseSeleccionadaVpFn() === c.clase }"
+                        class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                      >
+                        <td class="p-2 border dark:border-slate-700 text-left font-bold">{{ c.etiqueta_corta }}</td>
+                        <td class="p-2 border dark:border-slate-700 font-mono font-bold text-[#4D7C32] dark:text-emerald-400">{{ c.vp }}</td>
+                        <td class="p-2 border dark:border-slate-700 font-mono font-bold text-[#DC2626] dark:text-rose-400">{{ c.fp }}</td>
+                        <td class="p-2 border dark:border-slate-700 font-mono font-bold text-[#DC2626] dark:text-rose-400">{{ c.fn }}</td>
+                        <td class="p-2 border dark:border-slate-700 font-mono font-bold text-[#4D7C32] dark:text-emerald-400">{{ c.vn }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+
+          <div [hidden]="tabActiva() === 'confusion' || tabActiva() === 'fpfn'" class="relative h-80 w-full">
             <canvas #rfCanvas></canvas>
           </div>
         </div>
@@ -201,6 +314,28 @@ export class MlTriajeComponent implements OnInit, AfterViewInit, OnDestroy {
   metrics = signal<RfMetricsResponse | null>(null);
   prediccion = signal<RfPredictResponse | null>(null);
   tabActiva = signal<'probabilidades' | 'confusion' | 'fpfn' | 'roc' | 'importancia'>('probabilidades');
+  claseSeleccionadaVpFn = signal<string>('GLOBAL');
+
+  cuadrantesVpFn = computed(() => {
+    const m = this.metrics();
+    if (!m) return null;
+    const sel = this.claseSeleccionadaVpFn();
+    if (sel === 'GLOBAL') {
+      return m.metricas_clases.reduce(
+        (acc, item) => ({
+          vp: acc.vp + item.vp,
+          fp: acc.fp + item.fp,
+          fn: acc.fn + item.fn,
+          vn: acc.vn + item.vn,
+        }),
+        { vp: 0, fp: 0, fn: 0, vn: 0 }
+      );
+    }
+    const encontrada = m.metricas_clases.find((c) => c.clase === sel);
+    return encontrada
+      ? { vp: encontrada.vp, fp: encontrada.fp, fn: encontrada.fn, vn: encontrada.vn }
+      : null;
+  });
 
   inputData: RfPredictRequest = {
     Kilometraje: 18450,
@@ -237,7 +372,7 @@ export class MlTriajeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   cambiarTab(tab: 'probabilidades' | 'confusion' | 'fpfn' | 'roc' | 'importancia'): void {
     this.tabActiva.set(tab);
-    if (tab !== 'confusion') {
+    if (tab !== 'confusion' && tab !== 'fpfn') {
       setTimeout(() => this.renderizarGrafico(), 50);
     }
   }
@@ -274,26 +409,6 @@ export class MlTriajeComponent implements OnInit, AfterViewInit, OnDestroy {
           maintainAspectRatio: false,
           scales: { x: { max: 100 } },
         },
-      });
-    } else if (tab === 'fpfn' && m) {
-      this.chart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: m.metricas_clases.map((c) => c.etiqueta_corta),
-          datasets: [
-            {
-              label: 'Falsos Positivos (FP)',
-              data: m.metricas_clases.map((c) => c.fp),
-              backgroundColor: '#F59E0B',
-            },
-            {
-              label: 'Falsos Negativos (FN)',
-              data: m.metricas_clases.map((c) => c.fn),
-              backgroundColor: '#DC2626',
-            },
-          ],
-        },
-        options: { responsive: true, maintainAspectRatio: false },
       });
     } else if (tab === 'roc' && m) {
       const colores = ['#1D63DC', '#DC2626', '#059669', '#D97706', '#7C3AED'];
