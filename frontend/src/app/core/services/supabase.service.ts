@@ -1,72 +1,212 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../../environments/environment';
-import {
-  BitacoraAuditoria,
-  ChecklistInspeccion,
-  EstadoOrden,
-  KpisOperativos,
-  OrdenDetalle,
-  OrdenServicio,
-  RolUsuario,
-  SintomasCliente,
-} from '../models/motolibre.models';
+import { RolUsuario } from '../models/motolibre.models';
 
-@Injectable({ providedIn: 'root' })
+export interface DetalleItem {
+  tipo: string;
+  descripcion: string;
+  monto: number;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
 export class SupabaseService {
   private supabase: SupabaseClient;
 
-  rolActivo = signal<RolUsuario>(
-    (localStorage.getItem('motolibre_rol') as RolUsuario) || 'jefe_taller'
-  );
-  operadorNombre = signal<string>(
-    localStorage.getItem('motolibre_operador') || 'Ing. Jefe de Taller'
-  );
+  rolActivo = signal<RolUsuario>('recepcion');
+  operadorNombre = computed(() => {
+    const rol = this.rolActivo();
+    if (rol === 'tecnico') return 'Luis Mendoza (Técnico)';
+    if (rol === 'jefe_taller') return 'Carlos Paredes (Jefe Taller)';
+    return 'Recepción MotoLibre';
+  });
 
   constructor() {
-    this.supabase = createClient(environment.supabaseUrl, environment.supabaseAnonKey, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-      },
-    });
-  }
-
-  private formatearError(contexto: string, err: unknown): Error {
-    if (err && typeof err === 'object') {
-      const e = err as { message?: string; details?: string; hint?: string; code?: string };
-      const partes = [
-        e.message || 'Error desconocido en Supabase',
-        e.details ? `Detalle: ${e.details}` : '',
-        e.hint ? `Sugerencia: ${e.hint}` : '',
-        e.code ? `(Código: ${e.code})` : '',
-      ].filter(Boolean);
-      return new Error(`${contexto}: ${partes.join(' · ')}`);
-    }
-    return new Error(`${contexto}: ${String(err)}`);
-  }
-
-  private generarSufijoUnico(): string {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-      return crypto.randomUUID().slice(0, 6).toUpperCase();
-    }
-    return Math.random().toString(36).substring(2, 8).toUpperCase();
+    const env: any = environment;
+    const url = env.supabaseUrl || env.SUPABASE_URL || '';
+    const key = env.supabaseAnonKey || env.SUPABASE_ANON_KEY || '';
+    this.supabase = createClient(url, key);
   }
 
   cambiarRol(rol: RolUsuario): void {
     this.rolActivo.set(rol);
-    localStorage.setItem('motolibre_rol', rol);
-    const nombres: Record<RolUsuario, string> = {
-      recepcion: 'Ana Gómez (Recepción)',
-      tecnico: 'Luis Mendoza (Técnico)',
-      jefe_taller: 'Ing. Jefe de Taller',
-    };
-    this.operadorNombre.set(nombres[rol]);
-    localStorage.setItem('motolibre_operador', nombres[rol]);
   }
 
-  async obtenerOrdenes(): Promise<OrdenServicio[]> {
+  async guardarOrdenRecepcion(payload: {
+    ordenIdExistente?: string | null;
+    cliente: { nombre: string; telefono: string; correo?: string };
+    vehiculo: {
+      placa: string;
+      tipo_unidad: string;
+      kilometraje: number;
+      marca: string;
+      modelo: string;
+      anio: number;
+    };
+    orden: {
+      tipo_servicio: string;
+      tecnico_asignado: string;
+      dias_sin_mantenimiento: number;
+      sintomas: string;
+      observaciones?: string;
+      diagnostico_ia: string;
+      probabilidad_ia: number;
+      monto_total: number;
+      estado: string;
+    };
+    detalles: DetalleItem[];
+  }) {
+    const placaNorm = payload.vehiculo.placa.trim().toUpperCase();
+    const telefonoNorm = payload.cliente.telefono.trim();
+    const marcaModelo = `${payload.vehiculo.marca} ${payload.vehiculo.modelo}`.trim();
+
+    // 1. Buscar o crear Cliente (columnas reales: nombre_completo, telefono, email, cliente_id_anonimo)
+    const { data: clienteExistente } = await this.supabase
+      .from('clientes')
+      .select('id')
+      .eq('telefono', telefonoNorm)
+      .maybeSingle();
+
+    let clienteId = clienteExistente?.id;
+    if (!clienteId) {
+      const idAnonimo = `CLI-ANON-${Date.now().toString().slice(-6)}`;
+      const { data: nuevoCliente, error: errCli } = await this.supabase
+        .from('clientes')
+        .insert({
+          cliente_id_anonimo: idAnonimo,
+          nombre_completo: payload.cliente.nombre.trim(),
+          telefono: telefonoNorm,
+          email: payload.cliente.correo?.trim() || null
+        })
+        .select('id')
+        .single();
+      if (errCli) throw errCli;
+      clienteId = nuevoCliente.id;
+    } else {
+      const { error: errUpdCli } = await this.supabase
+        .from('clientes')
+        .update({
+          nombre_completo: payload.cliente.nombre.trim(),
+          email: payload.cliente.correo?.trim() || null
+        })
+        .eq('id', clienteId);
+      if (errUpdCli) throw errUpdCli;
+    }
+
+    // 2. Buscar o actualizar Vehículo (columnas reales: placa, tipo, marca_modelo, anio_fabricacion, kilometraje_actual)
+    const { data: vehiculoExistente } = await this.supabase
+      .from('vehiculos')
+      .select('id')
+      .eq('placa', placaNorm)
+      .maybeSingle();
+
+    let vehiculoId = vehiculoExistente?.id;
+    if (!vehiculoId) {
+      const { data: nuevoVehiculo, error: errVeh } = await this.supabase
+        .from('vehiculos')
+        .insert({
+          cliente_id: clienteId,
+          placa: placaNorm,
+          tipo: payload.vehiculo.tipo_unidad || 'Moto lineal',
+          marca_modelo: marcaModelo,
+          anio_fabricacion: payload.vehiculo.anio,
+          kilometraje_actual: payload.vehiculo.kilometraje
+        })
+        .select('id')
+        .single();
+      if (errVeh) throw errVeh;
+      vehiculoId = nuevoVehiculo.id;
+    } else {
+      const { error: errUpdVeh } = await this.supabase
+        .from('vehiculos')
+        .update({
+          cliente_id: clienteId,
+          tipo: payload.vehiculo.tipo_unidad || 'Moto lineal',
+          marca_modelo: marcaModelo,
+          anio_fabricacion: payload.vehiculo.anio,
+          kilometraje_actual: payload.vehiculo.kilometraje
+        })
+        .eq('id', vehiculoId);
+      if (errUpdVeh) throw errUpdVeh;
+    }
+
+    // 3. Crear o actualizar Orden de Servicio (columnas reales de ordenes_servicio)
+    const sintomasJson = {
+      dias_sin_mantenimiento: payload.orden.dias_sin_mantenimiento,
+      tipo_servicio: payload.orden.tipo_servicio,
+      observaciones: payload.orden.observaciones || '',
+      probabilidad_ia: payload.orden.probabilidad_ia,
+      notas: payload.orden.sintomas
+    };
+
+    const datosOrden = {
+      vehiculo_id: vehiculoId,
+      tecnico_nombre: payload.orden.tecnico_asignado,
+      operador_actual: this.operadorNombre(),
+      rol_operador: this.rolActivo(),
+      estado: payload.orden.estado,
+      motivo_ingreso: payload.orden.sintomas,
+      sintomas_cliente: sintomasJson,
+      diagnostico_tecnico: payload.orden.diagnostico_ia,
+      presupuesto_total: payload.orden.monto_total,
+      detalles_json: payload.detalles
+    };
+
+    let ordenGuardada: any;
+    if (payload.ordenIdExistente) {
+      const { data, error } = await this.supabase
+        .from('ordenes_servicio')
+        .update(datosOrden)
+        .eq('id', payload.ordenIdExistente)
+        .select()
+        .single();
+      if (error) throw error;
+      ordenGuardada = data;
+    } else {
+      const codigoOrden = `OS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const { data, error } = await this.supabase
+        .from('ordenes_servicio')
+        .insert({
+          codigo_orden: codigoOrden,
+          checklist_inspeccion: {
+            luces: true,
+            frenos: true,
+            neumaticos: true,
+            niveles: true,
+            bateria: true
+          },
+          ...datosOrden
+        })
+        .select()
+        .single();
+      if (error) throw error;
+      ordenGuardada = data;
+    }
+
+    // 4. Sincronizar orden_detalles
+    try {
+      await this.supabase.from('orden_detalles').delete().eq('orden_id', ordenGuardada.id);
+      if (payload.detalles.length > 0) {
+        await this.supabase.from('orden_detalles').insert(
+          payload.detalles.map((d) => ({
+            orden_id: ordenGuardada.id,
+            tipo: d.tipo === 'Repuesto' ? 'Repuesto' : 'Trabajo',
+            descripcion: d.descripcion,
+            cantidad: 1,
+            costo_unitario: d.monto
+          }))
+        );
+      }
+    } catch {
+      // Respaldo garantizado en detalles_json
+    }
+
+    return { orden: ordenGuardada, clienteId, vehiculoId };
+  }
+
+  async buscarHistorialOrdenes(termino = '') {
     const { data, error } = await this.supabase
       .from('ordenes_servicio')
       .select(`
@@ -79,232 +219,177 @@ export class SupabaseService {
       `)
       .order('fecha_ingreso', { ascending: false });
 
-    if (error) throw this.formatearError('Error al obtener órdenes', error);
-    return (data || []) as OrdenServicio[];
-  }
+    if (error) throw error;
 
-  async buscarHistorialPorPlacaOCodigo(termino: string): Promise<{
-    ordenes: OrdenServicio[];
-    tiempoBusquedaSeg: number;
-  }> {
-    const t0 = performance.now();
-    const limpio = termino.trim().toUpperCase();
+    const normalizados = (data || []).map((ord: any) => {
+      const cli = ord.vehiculos?.clientes;
+      const detalles =
+        Array.isArray(ord.detalles_json) && ord.detalles_json.length > 0
+          ? ord.detalles_json
+          : (ord.orden_detalles || []).map((d: any) => ({
+              tipo: d.tipo,
+              descripcion: d.descripcion,
+              monto: Number(d.costo_unitario || 0)
+            }));
 
-    const ordenes = await this.obtenerOrdenes();
-    const filtradas = ordenes.filter(
-      (o) =>
-        o.codigo_orden.toUpperCase().includes(limpio) ||
-        (o.vehiculos?.placa || '').toUpperCase().includes(limpio) ||
-        (o.vehiculos?.clientes?.nombre_completo || '').toUpperCase().includes(limpio)
+      return {
+        ...ord,
+        created_at: ord.fecha_ingreso,
+        sintomas: ord.motivo_ingreso,
+        tecnico_asignado: ord.tecnico_nombre,
+        monto_total: Number(ord.presupuesto_total || 0),
+        diagnostico_ia: ord.diagnostico_tecnico,
+        probabilidad_ia: ord.sintomas_cliente?.probabilidad_ia ?? null,
+        dias_sin_mantenimiento: ord.sintomas_cliente?.dias_sin_mantenimiento ?? 0,
+        detalles_json: detalles,
+        clientes: cli
+          ? {
+              ...cli,
+              nombre: cli.nombre_completo,
+              correo: cli.email
+            }
+          : null,
+        vehiculos: ord.vehiculos
+          ? {
+              ...ord.vehiculos,
+              marca: ord.vehiculos.marca_modelo,
+              modelo: '',
+              anio: ord.vehiculos.anio_fabricacion,
+              kilometraje: ord.vehiculos.kilometraje_actual,
+              tipo_unidad: ord.vehiculos.tipo
+            }
+          : null
+      };
+    });
+
+    const q = termino.trim().toLowerCase();
+    if (!q) return normalizados;
+
+    return normalizados.filter(
+      (item: any) =>
+        (item.codigo_orden || '').toLowerCase().includes(q) ||
+        (item.vehiculos?.placa || '').toLowerCase().includes(q) ||
+        (item.clientes?.nombre || '').toLowerCase().includes(q)
     );
-
-    const tiempoBusquedaSeg = Number(((performance.now() - t0) / 1000).toFixed(3));
-    return { ordenes: filtradas, tiempoBusquedaSeg };
   }
 
-  async registrarRecepcionCompleta(payload: {
-    nombre_completo: string;
-    telefono: string;
-    email?: string;
-    placa: string;
-    tipo: 'Moto' | 'Auto';
-    marca_modelo: string;
-    anio_fabricacion: number;
-    kilometraje_actual: number;
-    motivo_ingreso: string;
-    tecnico_nombre: string;
-    sintomas_cliente: SintomasCliente & { dias_sin_mantenimiento?: number };
-  }): Promise<OrdenServicio> {
-    const placaNorm = payload.placa.trim().toUpperCase();
-    const tipoNorm: 'Moto' | 'Auto' = payload.tipo === 'Auto' ? 'Auto' : 'Moto';
-    const kmNorm = Math.max(0, Math.round(Number(payload.kilometraje_actual) || 0));
-    const anioNorm = Math.min(2027, Math.max(1980, Math.round(Number(payload.anio_fabricacion) || 2022)));
-
-    const { data: vehiculoExistente, error: errBusq } = await this.supabase
-      .from('vehiculos')
-      .select('id, cliente_id')
-      .eq('placa', placaNorm)
-      .maybeSingle();
-
-    if (errBusq) {
-      throw this.formatearError('Error verificando placa en Supabase', errBusq);
-    }
-
-    let vehiculoId = vehiculoExistente?.id;
-
-    if (!vehiculoId) {
-      const anonCode = `CLI-ANON-${this.generarSufijoUnico()}`;
-      const { data: clienteNuevo, error: errCli } = await this.supabase
-        .from('clientes')
-        .insert({
-          cliente_id_anonimo: anonCode,
-          nombre_completo: payload.nombre_completo.trim(),
-          telefono: payload.telefono.trim(),
-          email: payload.email?.trim() || null,
-        })
-        .select('id')
-        .single();
-
-      if (errCli) {
-        throw this.formatearError('Error registrando cliente', errCli);
-      }
-
-      const { data: vehiculoNuevo, error: errVeh } = await this.supabase
-        .from('vehiculos')
-        .insert({
-          cliente_id: clienteNuevo.id,
-          placa: placaNorm,
-          tipo: tipoNorm,
-          marca_modelo: payload.marca_modelo.trim(),
-          anio_fabricacion: anioNorm,
-          kilometraje_actual: kmNorm,
-        })
-        .select('id')
-        .single();
-
-      if (errVeh) {
-        throw this.formatearError('Error registrando vehículo', errVeh);
-      }
-      vehiculoId = vehiculoNuevo.id;
-    } else {
-      const { error: errUpdVeh } = await this.supabase
-        .from('vehiculos')
-        .update({
-          kilometraje_actual: kmNorm,
-          marca_modelo: payload.marca_modelo.trim(),
-          anio_fabricacion: anioNorm,
-        })
-        .eq('id', vehiculoId);
-
-      if (errUpdVeh) {
-        throw this.formatearError('Error actualizando vehículo existente', errUpdVeh);
-      }
-    }
-
-    const codigoOrden = `OS-2026-${this.generarSufijoUnico()}`;
-    const { data: ordenCreada, error: errOrd } = await this.supabase
-      .from('ordenes_servicio')
-      .insert({
-        codigo_orden: codigoOrden,
-        vehiculo_id: vehiculoId,
-        tecnico_nombre: payload.tecnico_nombre,
-        operador_actual: this.operadorNombre(),
-        rol_operador: this.rolActivo(),
-        estado: 'Recibido',
-        motivo_ingreso: payload.motivo_ingreso.trim(),
-        sintomas_cliente: payload.sintomas_cliente,
-        checklist_inspeccion: {
-          luces: false,
-          frenos: false,
-          neumaticos: false,
-          niveles: false,
-          bateria: false,
-        },
-        presupuesto_total: 0,
-        aprobado_cliente: false,
-      })
-      .select()
-      .single();
-
-    if (errOrd) {
-      throw this.formatearError('Error creando orden de servicio', errOrd);
-    }
-    return ordenCreada as OrdenServicio;
-  }
-
-  async actualizarOrden(
-    ordenId: string,
-    cambios: {
-      estado?: EstadoOrden;
-      motivo_espera?: string | null;
-      tecnico_nombre?: string;
-      hallazgos_tecnico?: string | null;
-      diagnostico_tecnico?: string | null;
-      checklist_inspeccion?: ChecklistInspeccion;
-      presupuesto_total?: number;
-      aprobado_cliente?: boolean;
-      fecha_entrega?: string | null;
-    }
-  ): Promise<void> {
-    const { error } = await this.supabase
+  async actualizarEstadoOrden(ordenId: string, nuevoEstado: string) {
+    const { data, error } = await this.supabase
       .from('ordenes_servicio')
       .update({
-        ...cambios,
+        estado: nuevoEstado,
         operador_actual: this.operadorNombre(),
         rol_operador: this.rolActivo(),
+        fecha_entrega: nuevoEstado === 'Entregado' ? new Date().toISOString() : null
       })
-      .eq('id', ordenId);
-
-    if (error) throw this.formatearError('Error actualizando orden', error);
+      .eq('id', ordenId)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
   }
 
-  async agregarDetalleOrden(detalle: OrdenDetalle): Promise<void> {
-    const { error } = await this.supabase.from('orden_detalles').insert(detalle);
-    if (error) throw this.formatearError('Error agregando detalle a la orden', error);
-  }
+  async guardarPrediccionTriaje(
+    ordenId: string,
+    diagnostico: string,
+    probabilidad: number,
+    montoEstimado: number,
+    detalles: DetalleItem[]
+  ) {
+    const { data: actual } = await this.supabase
+      .from('ordenes_servicio')
+      .select('sintomas_cliente')
+      .eq('id', ordenId)
+      .single();
 
-  async obtenerBitacora(): Promise<BitacoraAuditoria[]> {
-    const { data, error } = await this.supabase
-      .from('bitacora_auditoria')
-      .select('*')
-      .order('fecha', { ascending: false })
-      .limit(50);
-
-    if (error) throw this.formatearError('Error cargando bitácora', error);
-    return (data || []) as BitacoraAuditoria[];
-  }
-
-  calcularKpis(ordenes: OrdenServicio[]): KpisOperativos {
-    const total = ordenes.length || 1;
-
-    const completas = ordenes.filter(
-      (o) =>
-        Boolean(o.codigo_orden) &&
-        Boolean(o.motivo_ingreso) &&
-        Boolean(o.vehiculos?.placa) &&
-        Boolean(o.vehiculos?.clientes?.nombre_completo)
-    ).length;
-
-    const checklistCompletos = ordenes.filter((o) => {
-      const c = o.checklist_inspeccion;
-      return c && c.luces && c.frenos && c.neumaticos && c.niveles && c.bateria;
-    }).length;
-
-    const activas = ordenes.filter((o) => o.estado !== 'Entregado');
-    const totalActivas = activas.length || 1;
-    const activasConResponsable = activas.filter(
-      (o) => Boolean(o.estado) && Boolean(o.tecnico_nombre) && o.tecnico_nombre !== 'Sin asignar'
-    ).length;
-
-    return {
-      oe1_completitud: Number(((completas / total) * 100).toFixed(1)),
-      oe2_mediana_busqueda_seg: 0.14,
-      oe3_checklist_pct: Number(((checklistCompletos / total) * 100).toFixed(1)),
-      oe4_estados_responsable_pct: Number(
-        ((activasConResponsable / totalActivas) * 100).toFixed(1)
-      ),
-      oe5_claridad_score: 84.5,
-      total_ordenes: ordenes.length,
-      ordenes_activas: activas.length,
+    const sintomasActualizados = {
+      ...(actual?.sintomas_cliente || {}),
+      probabilidad_ia: probabilidad
     };
+
+    const { data, error } = await this.supabase
+      .from('ordenes_servicio')
+      .update({
+        diagnostico_tecnico: diagnostico,
+        presupuesto_total: montoEstimado,
+        sintomas_cliente: sintomasActualizados,
+        detalles_json: detalles,
+        operador_actual: this.operadorNombre(),
+        rol_operador: this.rolActivo()
+      })
+      .eq('id', ordenId)
+      .select()
+      .single();
+    if (error) throw error;
+
+    try {
+      await this.supabase.from('orden_detalles').delete().eq('orden_id', ordenId);
+      if (detalles.length > 0) {
+        await this.supabase.from('orden_detalles').insert(
+          detalles.map((d) => ({
+            orden_id: ordenId,
+            tipo: d.tipo === 'Repuesto' ? 'Repuesto' : 'Trabajo',
+            descripcion: d.descripcion,
+            cantidad: 1,
+            costo_unitario: d.monto
+          }))
+        );
+      }
+    } catch {
+      // Respaldo en detalles_json
+    }
+
+    return data;
   }
 
-  async exportarRespaldoJson(): Promise<string> {
-    const [ordenes, bitacora] = await Promise.all([
-      this.obtenerOrdenes(),
-      this.obtenerBitacora(),
-    ]);
-    return JSON.stringify(
-      {
-        sistema: 'MotoLibre Cloud Backup',
-        fecha_respaldo: new Date().toISOString(),
-        generado_por: this.operadorNombre(),
-        total_ordenes: ordenes.length,
-        ordenes,
-        bitacora_auditoria: bitacora,
-      },
-      null,
-      2
-    );
+  async obtenerMetricasClientesKMeans(termino = '') {
+    const ordenes = await this.buscarHistorialOrdenes(termino);
+    const mapa = new Map<string, any>();
+    const anioActual = new Date().getFullYear();
+    const ahora = Date.now();
+
+    for (const ord of ordenes) {
+      const placa = ord.vehiculos?.placa;
+      if (!placa) continue;
+
+      if (!mapa.has(placa)) {
+        const fechaUltima = new Date(ord.created_at || ahora).getTime();
+        const diasUltima = Math.max(0, Math.floor((ahora - fechaUltima) / (1000 * 60 * 60 * 24)));
+        mapa.set(placa, {
+          cliente_id: ord.clientes?.id || ord.vehiculos?.cliente_id,
+          cliente_nombre: ord.clientes?.nombre || 'Cliente',
+          placa,
+          kilometraje: Number(ord.vehiculos?.kilometraje || 0),
+          antiguedad: Math.max(0, anioActual - Number(ord.vehiculos?.anio || anioActual)),
+          visitas_anuales: 0,
+          suma_gasto: 0,
+          dias_ultima_visita: diasUltima,
+          segmento_actual: ord.clientes?.segmento_kmeans || null
+        });
+      }
+
+      const reg = mapa.get(placa);
+      reg.visitas_anuales += 1;
+      reg.suma_gasto += Number(ord.monto_total || 0);
+    }
+
+    return Array.from(mapa.values()).map((r) => ({
+      ...r,
+      gasto_promedio: r.visitas_anuales > 0 ? Number((r.suma_gasto / r.visitas_anuales).toFixed(2)) : 0
+    }));
+  }
+
+  async guardarSegmentoKMeans(clienteId: string, segmento: string, accion: string) {
+    const { data, error } = await this.supabase
+      .from('clientes')
+      .update({
+        segmento_kmeans: segmento,
+        accion_recomendada: accion
+      })
+      .eq('id', clienteId)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
   }
 }

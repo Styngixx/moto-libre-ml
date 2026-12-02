@@ -1,124 +1,196 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { NavigationEnd, Router } from '@angular/router';
+import { Subscription, filter } from 'rxjs';
 import { SupabaseService } from '../../core/services/supabase.service';
-import { OrdenServicio } from '../../core/models/motolibre.models';
+
+const STORAGE_KEY_HISTORIAL = 'motolibre_estado_historial_v1';
 
 @Component({
   selector: 'app-historial',
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="space-y-6">
-      <div>
-        <h1 class="text-2xl font-extrabold">Historial Vehicular Indexado (OE2)</h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400">
-          Recuperación instantánea de antecedentes por placa, código de orden o cliente.
+    <div class="p-2 max-w-7xl mx-auto">
+      <div class="mb-6">
+        <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+          Historial Vehicular Indexado (OE2)
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Recuperación instantánea de antecedentes por placa, código de orden o cliente y control de estado en taller.
         </p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-3">
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center gap-3 mb-4">
         <input
-          [(ngModel)]="terminoBusqueda"
-          (keyup.enter)="buscar()"
-          placeholder="Buscar por Placa (ej. ABC-123) o Código (OS-2026-0048)..."
-          class="flex-1 px-4 py-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 text-sm"
+          type="text"
+          [(ngModel)]="searchQuery"
+          (input)="buscar()"
+          placeholder="Buscar por placa, código de orden o cliente (vacío = mostrar todo)..."
+          class="flex-1 min-w-[240px] px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-sm focus:outline-none focus:border-blue-600"
         />
         <button
+          type="button"
           (click)="buscar()"
-          class="px-6 py-2.5 rounded-xl bg-[#1D63DC] hover:bg-blue-700 text-white font-bold text-sm"
+          class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm"
         >
           Buscar Historial
         </button>
         <button
-          (click)="imprimirConstancia()"
-          class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold"
+          type="button"
+          (click)="imprimir()"
+          class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 font-bold text-sm"
         >
-          🖨️ Imprimir Constancia
+          Imprimir Constancia
         </button>
       </div>
 
-      @if (tiempoSeg() !== null) {
-        <div class="text-xs text-emerald-500 font-semibold">
-          ⚡ {{ resultados().length }} registros recuperados en {{ tiempoSeg() }} segundos (Meta OE2: -50% tiempo de búsqueda).
-        </div>
-      }
+      <p class="text-xs font-semibold text-emerald-600 mb-4">
+        ⚡ {{ registros.length }} registros recuperados en {{ tiempoBusqueda }} segundos (Meta OE2: -50% tiempo de búsqueda).
+      </p>
+
+      <div *ngIf="!cargando && registros.length === 0" class="bg-white dark:bg-slate-900 p-10 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">
+        <p class="font-bold">No hay órdenes registradas con ese filtro.</p>
+        <p class="text-xs text-slate-500 mt-1">
+          Registra una unidad en <strong>Recepción Digital</strong> o limpia el buscador para ver todo el historial.
+        </p>
+      </div>
 
       <div class="space-y-4">
-        @for (ord of resultados(); track ord.id) {
-          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 rounded-lg bg-[#1D63DC]/15 text-[#1D63DC] font-mono font-bold text-xs">
-                  {{ ord.codigo_orden }}
-                </span>
-                <span class="font-bold text-base">
-                  {{ ord.vehiculos?.marca_modelo }} · {{ ord.vehiculos?.placa }}
-                </span>
-              </div>
-              <div class="text-xs text-slate-400">
-                Ingreso: {{ ord.fecha_ingreso | date:'dd/MM/yyyy HH:mm' }} · Estado: <strong>{{ ord.estado }}</strong>
-              </div>
+        <div
+          *ngFor="let ord of registros"
+          class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 font-mono font-bold text-xs">
+                {{ ord.codigo_orden }}
+              </span>
+              <h2 class="text-lg font-black">
+                {{ ord.vehiculos?.marca }} {{ ord.vehiculos?.modelo }} · {{ ord.vehiculos?.placa }}
+              </h2>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl">
-              <div>
-                <span class="text-slate-400 block">Cliente & Kilometraje</span>
-                <strong>{{ ord.vehiculos?.clientes?.nombre_completo }}</strong> ({{ ord.vehiculos?.kilometraje_actual | number }} km)
-              </div>
-              <div>
-                <span class="text-slate-400 block">Motivo Reportado</span>
-                <strong>{{ ord.motivo_ingreso }}</strong>
-              </div>
-              <div>
-                <span class="text-slate-400 block">Técnico & Importe</span>
-                <strong>{{ ord.tecnico_nombre }}</strong> · S/ {{ ord.presupuesto_total | number:'1.2-2' }}
-              </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="text-slate-500">Ingreso: {{ ord.created_at | date:'dd/MM/yyyy HH:mm' }}</span>
+              <select
+                [ngModel]="ord.estado"
+                (ngModelChange)="cambiarEstado(ord, $event)"
+                class="px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50 text-blue-800 font-bold text-xs focus:outline-none"
+              >
+                <option value="Presupuesto pendiente">Presupuesto pendiente</option>
+                <option value="Autorizado">Autorizado</option>
+                <option value="En taller">En taller</option>
+                <option value="Listo">Listo</option>
+                <option value="Entregado">Entregado</option>
+              </select>
             </div>
-
-            @if (ord.diagnostico_tecnico) {
-              <p class="text-xs text-slate-600 dark:text-slate-300">
-                <strong>Diagnóstico Técnico:</strong> {{ ord.diagnostico_tecnico }}
-              </p>
-            }
-
-            @if (ord.orden_detalles && ord.orden_detalles.length > 0) {
-              <div class="border-t border-slate-200 dark:border-slate-800 pt-2">
-                <div class="text-[11px] font-bold uppercase text-slate-400 mb-1">Trabajos y Repuestos Facturados</div>
-                <div class="space-y-1 text-xs">
-                  @for (det of ord.orden_detalles; track det.id) {
-                    <div class="flex justify-between">
-                      <span>[{{ det.tipo }}] {{ det.descripcion }} (x{{ det.cantidad }})</span>
-                      <span class="font-mono">S/ {{ det.cantidad * det.costo_unitario | number:'1.2-2' }}</span>
-                    </div>
-                  }
-                </div>
-              </div>
-            }
           </div>
-        }
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+            <div>
+              <p class="text-slate-400 font-semibold">Cliente & Kilometraje</p>
+              <p class="font-bold mt-0.5">
+                {{ ord.clientes?.nombre }} ({{ ord.vehiculos?.kilometraje | number }} km)
+              </p>
+            </div>
+            <div>
+              <p class="text-slate-400 font-semibold">Motivo Reportado</p>
+              <p class="font-bold mt-0.5">{{ ord.sintomas }}</p>
+            </div>
+            <div>
+              <p class="text-slate-400 font-semibold">Técnico & Importe</p>
+              <p class="font-bold mt-0.5">
+                {{ ord.tecnico_asignado }} · S/ {{ ord.monto_total | number:'1.2-2' }}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <p>
+              <strong>Diagnóstico Técnico / IA:</strong>
+              {{ ord.diagnostico_ia || ord.tipo_servicio }}
+              <span *ngIf="ord.probabilidad_ia"> ({{ ord.probabilidad_ia }}% confianza)</span>
+            </p>
+            <span *ngIf="ord.clientes?.segmento_kmeans" class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-bold">
+              Segmento: {{ ord.clientes.segmento_kmeans }}
+            </span>
+          </div>
+
+          <div *ngIf="ord.detalles_json?.length > 0" class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <p class="text-[11px] font-bold uppercase text-slate-400 mb-2">Trabajos y Repuestos Facturados</p>
+            <div class="space-y-1">
+              <div *ngFor="let item of ord.detalles_json" class="flex justify-between text-xs">
+                <span>[{{ item.tipo }}] {{ item.descripcion }}</span>
+                <span class="font-mono font-bold">S/ {{ item.monto | number:'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-  `,
+  `
 })
-export class HistorialComponent implements OnInit {
-  private supabaseService = inject(SupabaseService);
+export class HistorialComponent implements OnInit, OnDestroy {
+  searchQuery = '';
+  registros: any[] = [];
+  cargando = false;
+  tiempoBusqueda = '0.000';
+  private navSub?: Subscription;
 
-  terminoBusqueda = 'ABC-123';
-  resultados = signal<OrdenServicio[]>([]);
-  tiempoSeg = signal<number | null>(null);
+  constructor(
+    private supabaseService: SupabaseService,
+    private router: Router
+  ) {}
 
-  async ngOnInit(): Promise<void> {
+  async ngOnInit() {
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY_HISTORIAL);
+      if (saved !== null) this.searchQuery = saved;
+    } catch {
+      // Ignorar
+    }
+
     await this.buscar();
+
+    this.navSub = this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => {
+        if (e.urlAfterRedirects.startsWith('/historial')) {
+          this.buscar();
+        }
+      });
   }
 
-  async buscar(): Promise<void> {
-    const res = await this.supabaseService.buscarHistorialPorPlacaOCodigo(this.terminoBusqueda);
-    this.resultados.set(res.ordenes);
-    this.tiempoSeg.set(res.tiempoBusquedaSeg);
+  ngOnDestroy(): void {
+    this.navSub?.unsubscribe();
   }
 
-  imprimirConstancia(): void {
+  async buscar() {
+    try {
+      sessionStorage.setItem(STORAGE_KEY_HISTORIAL, this.searchQuery);
+    } catch {
+      // Ignorar
+    }
+
+    this.cargando = true;
+    const inicio = performance.now();
+    try {
+      this.registros = await this.supabaseService.buscarHistorialOrdenes(this.searchQuery);
+    } finally {
+      const fin = performance.now();
+      this.tiempoBusqueda = ((fin - inicio) / 1000).toFixed(3);
+      this.cargando = false;
+    }
+  }
+
+  async cambiarEstado(ord: any, nuevoEstado: string) {
+    ord.estado = nuevoEstado;
+    await this.supabaseService.actualizarEstadoOrden(ord.id, nuevoEstado);
+  }
+
+  imprimir() {
     window.print();
   }
 }
