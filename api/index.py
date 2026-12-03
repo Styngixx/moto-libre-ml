@@ -1,24 +1,23 @@
 import io
+import os
+import sys
 from typing import Optional
 from fastapi import APIRouter, FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-try:
-    from api.ml_kmeans import (
-        analizar_kmeans,
-        exportar_csv_anonimizado,
-        obtener_datos_codo,
-    )
-    from api.ml_random_forest import get_motor_rf
-except ImportError:
-    from ml_kmeans import (
-        analizar_kmeans,
-        exportar_csv_anonimizado,
-        obtener_datos_codo,
-    )
-    from ml_random_forest import get_motor_rf
+# Permite importar ml_kmeans y ml_random_forest tanto en local como en Vercel
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+if CURRENT_DIR not in sys.path:
+    sys.path.insert(0, CURRENT_DIR)
+
+from ml_kmeans import (
+    analizar_kmeans,
+    exportar_csv_anonimizado,
+    obtener_datos_codo,
+)
+from ml_random_forest import get_motor_rf
 
 app = FastAPI(
     title="MotoLibre ML & Analytics API",
