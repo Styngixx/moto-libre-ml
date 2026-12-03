@@ -12,8 +12,10 @@ COLUMNAS = [
     "DiasUltimaVisita",
 ]
 
+_CACHE_DATASET: Optional[Tuple[List[str], np.ndarray]] = None
 
-def _generar_dataset_clientes_sintetico(ruta_destino: str, n: int = 600, seed: int = 42) -> Tuple[List[str], np.ndarray]:
+
+def _generar_dataset_clientes_sintetico(ruta_destino: str, n: int = 810, seed: int = 42) -> Tuple[List[str], np.ndarray]:
     rng = np.random.default_rng(seed)
     ids: List[str] = []
     filas: List[List[float]] = []
@@ -21,31 +23,32 @@ def _generar_dataset_clientes_sintetico(ruta_destino: str, n: int = 600, seed: i
     for i in range(n):
         perfil = i % 3
         if perfil == 0:
-            # Cluster 0: Uso Intensivo / Frecuente
-            km = float(np.clip(rng.normal(62000, 11000), 25000, 89000))
-            antig = float(np.clip(rng.normal(4.5, 1.5), 1, 9))
-            visitas = float(np.clip(rng.normal(9.2, 1.4), 6, 12))
-            gasto = float(np.clip(rng.normal(210, 55), 90, 420))
-            dias = float(np.clip(rng.normal(25, 12), 3, 70))
+            # Cluster 0: Preventivo / Unidad Nueva o Reciente (incluye motos con poco km/días)
+            km = float(np.clip(rng.normal(12000, 11500), 500, 52000))
+            antig = float(np.clip(rng.normal(2.4, 1.7), 0, 8))
+            visitas = float(np.clip(rng.normal(2.5, 1.5), 1, 7))
+            gasto = float(np.clip(rng.normal(175, 90), 50, 520))
+            dias = float(np.clip(rng.normal(30, 28), 0, 125))
         elif perfil == 1:
-            # Cluster 1: Ocasional / Riesgo de Abandono
-            km = float(np.clip(rng.normal(24000, 9500), 3000, 52000))
-            antig = float(np.clip(rng.normal(4.8, 2.0), 1, 10))
-            visitas = float(np.clip(rng.normal(2.4, 0.9), 1, 5))
-            gasto = float(np.clip(rng.normal(185, 50), 60, 380))
-            dias = float(np.clip(rng.normal(210, 55), 90, 360))
+            # Cluster 1: Uso Intensivo / Alta Frecuencia & Ocasional
+            km = float(np.clip(rng.normal(52000, 17500), 14000, 89500))
+            antig = float(np.clip(rng.normal(5.2, 2.5), 1, 13))
+            visitas = float(np.clip(rng.normal(8.2, 2.2), 2, 12))
+            gasto = float(np.clip(rng.normal(275, 130), 65, 740))
+            dias = float(np.clip(rng.normal(145, 80), 10, 360))
         else:
             # Cluster 2: Moto Antigua / Alto Ticket
-            km = float(np.clip(rng.normal(66000, 10500), 35000, 90000))
-            antig = float(np.clip(rng.normal(11.8, 2.1), 7, 18))
-            visitas = float(np.clip(rng.normal(5.0, 1.3), 2, 9))
-            gasto = float(np.clip(rng.normal(890, 210), 420, 1480))
-            dias = float(np.clip(rng.normal(65, 28), 10, 150))
+            km = float(np.clip(rng.normal(63000, 16500), 18000, 90000))
+            antig = float(np.clip(rng.normal(10.8, 2.8), 4, 18))
+            visitas = float(np.clip(rng.normal(5.0, 2.1), 1, 11))
+            gasto = float(np.clip(rng.normal(790, 280), 210, 1490))
+            dias = float(np.clip(rng.normal(110, 68), 5, 320))
 
         ids.append(f"CLI-ANON-{i + 1:03d}")
         filas.append([km, antig, visitas, gasto, dias])
 
     try:
+        os.makedirs(os.path.dirname(ruta_destino), exist_ok=True)
         with open(ruta_destino, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f, delimiter=";")
             writer.writerow(["cliente_id_anonimo"] + COLUMNAS)
@@ -58,13 +61,18 @@ def _generar_dataset_clientes_sintetico(ruta_destino: str, n: int = 600, seed: i
 
 
 def cargar_dataset_clientes() -> Tuple[List[str], np.ndarray]:
+    global _CACHE_DATASET
+    if _CACHE_DATASET is not None:
+        return _CACHE_DATASET
+
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    ruta_repo = os.path.join(base_dir, "data", "DatosMotoLibre.csv")
-    ruta_tmp = "/tmp/DatosMotoLibre_v2.csv"
+    ruta_repo = os.path.join(base_dir, "data", "DatosMotoLibre_v5.csv")
+    ruta_tmp = "/tmp/DatosMotoLibre_v5.csv"
 
     ruta_usar = ruta_repo if os.path.exists(ruta_repo) else (ruta_tmp if os.path.exists(ruta_tmp) else None)
     if ruta_usar is None:
-        return _generar_dataset_clientes_sintetico(ruta_tmp, n=600)
+        _CACHE_DATASET = _generar_dataset_clientes_sintetico(ruta_tmp, n=810)
+        return _CACHE_DATASET
 
     ids: List[str] = []
     filas: List[List[float]] = []
@@ -75,7 +83,8 @@ def cargar_dataset_clientes() -> Tuple[List[str], np.ndarray]:
             ids.append(cid)
             filas.append([float(row[c]) for c in COLUMNAS])
 
-    return ids, np.array(filas, dtype=np.float64)
+    _CACHE_DATASET = (ids, np.array(filas, dtype=np.float64))
+    return _CACHE_DATASET
 
 
 def _kmeans_fit(X_s: np.ndarray, k: int, seed: int = 42, n_init: int = 10, max_iter: int = 100) -> Tuple[np.ndarray, np.ndarray, float]:

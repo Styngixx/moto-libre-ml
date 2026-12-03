@@ -24,7 +24,7 @@ const STORAGE_KEY_TRIAJE = 'motolibre_estado_triaje_v1';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="p-2 max-w-7xl mx-auto space-y-6">
+    <div class="p-2 pt-6 max-w-7xl mx-auto space-y-6">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
         <div>
           <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
@@ -528,6 +528,9 @@ export class MlTriajeComponent implements OnInit, AfterViewInit, OnDestroy {
     const tab = this.tabActiva();
     const m = this.metrics();
     const pred = this.prediccion();
+    const isDark = document.documentElement.classList.contains('dark');
+    const textColor = isDark ? '#F8FAFC' : '#0F172A';
+    const gridColor = isDark ? 'rgba(148, 163, 184, 0.18)' : 'rgba(148, 163, 184, 0.35)';
 
     if (tab === 'probabilidades' && pred) {
       this.chart = new Chart(ctx, {
@@ -553,32 +556,97 @@ export class MlTriajeComponent implements OnInit, AfterViewInit, OnDestroy {
     } else if (tab === 'roc' && m) {
       const colores = ['#1D63DC', '#DC2626', '#059669', '#D97706', '#7C3AED'];
       const datasets: any[] = m.curvas_roc.map((c, idx) => ({
-        label: `${c.etiqueta_corta} (AUC=${c.auc})`,
+        label: `${c.etiqueta_corta} (AUC = ${Number(c.auc).toFixed(3)})`,
         data: c.fpr.map((x, k) => ({ x, y: c.tpr[k] })),
         borderColor: colores[idx % colores.length],
-        borderWidth: 2,
+        backgroundColor: colores[idx % colores.length],
+        borderWidth: 2.3,
+        stepped: 'after',
         fill: false,
-        showLine: true,
-        pointRadius: 2
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        tension: 0
       }));
+
+      const micro = (m as any).micro_promedio;
+      if (micro?.fpr && micro?.tpr) {
+        datasets.push({
+          label: `Micro-promedio (AUC = ${Number(micro.auc).toFixed(3)})`,
+          data: micro.fpr.map((x: number, k: number) => ({ x, y: micro.tpr[k] })),
+          borderColor: isDark ? '#F8FAFC' : '#0F172A',
+          backgroundColor: isDark ? '#F8FAFC' : '#0F172A',
+          borderWidth: 2.5,
+          borderDash: [2, 4],
+          stepped: 'after',
+          fill: false,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          tension: 0
+        });
+      }
+
       datasets.push({
-        label: 'Azar (AUC=0.50)',
+        label: 'Azar (AUC = 0.500)',
         data: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
         borderColor: '#94A3B8',
-        borderDash: [5, 5],
-        showLine: true,
-        pointRadius: 0
+        backgroundColor: '#94A3B8',
+        borderWidth: 1.8,
+        borderDash: [6, 5],
+        fill: false,
+        pointRadius: 0,
+        tension: 0
       });
 
       this.chart = new Chart(ctx, {
-        type: 'scatter',
+        type: 'line',
         data: { datasets },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: `Curva ROC Multiclase (One-vs-Rest) · AUC Macro = ${Number(m.auc_macro).toFixed(3)}`,
+              color: textColor,
+              font: { size: 13, weight: 'bold' }
+            },
+            legend: {
+              position: 'top',
+              labels: {
+                usePointStyle: true,
+                pointStyle: 'line',
+                boxWidth: 26,
+                color: textColor,
+                font: { size: 11, weight: 'bold' }
+              }
+            }
+          },
           scales: {
-            x: { min: 0, max: 1, title: { display: true, text: 'FPR' } },
-            y: { min: 0, max: 1.05, title: { display: true, text: 'TPR' } }
+            x: {
+              type: 'linear',
+              min: 0,
+              max: 1,
+              title: {
+                display: true,
+                text: 'Tasa de Falsos Positivos (FPR)',
+                color: textColor,
+                font: { weight: 'bold' }
+              },
+              ticks: { color: textColor },
+              grid: { color: gridColor }
+            },
+            y: {
+              min: 0,
+              max: 1.03,
+              title: {
+                display: true,
+                text: 'Tasa de Verdaderos Positivos (TPR / Sensibilidad)',
+                color: textColor,
+                font: { weight: 'bold' }
+              },
+              ticks: { color: textColor },
+              grid: { color: gridColor }
+            }
           }
         }
       });

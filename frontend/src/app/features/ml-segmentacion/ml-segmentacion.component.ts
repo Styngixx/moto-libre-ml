@@ -23,7 +23,7 @@ const STORAGE_KEY_KMEANS = 'motolibre_estado_kmeans_v1';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="p-2 max-w-7xl mx-auto space-y-6">
+    <div class="p-2 pt-6 max-w-7xl mx-auto space-y-6">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
@@ -410,6 +410,7 @@ export class MlSegmentacionComponent implements OnInit, AfterViewInit, OnDestroy
     this.busquedaBD = `${c.placa} · ${c.cliente_nombre}`;
     this.mostrarListaBD = false;
     this.guardarEstado();
+    void this.calcularSegmento();
   }
 
   async recargarGraficaK() {
@@ -519,9 +520,9 @@ export class MlSegmentacionComponent implements OnInit, AfterViewInit, OnDestroy
       datasets.push({
         label: 'Nuevo Cliente',
         data: [{ x: nc.x, y: nc.y }],
-        backgroundColor: '#0F172A',
-        borderColor: '#0F172A',
-        borderWidth: 4,
+        backgroundColor: '#DC2626',
+        borderColor: '#DC2626',
+        borderWidth: 4.5,
         pointStyle: 'crossRot',
         pointRadius: 12,
         pointHoverRadius: 14,
@@ -548,8 +549,8 @@ export class MlSegmentacionComponent implements OnInit, AfterViewInit, OnDestroy
         data: pts.map((p) => ({ x: p.x, y: p.y })),
         backgroundColor: this.paletaViridisRgba[c % this.paletaViridisRgba.length],
         borderColor: 'transparent',
-        pointRadius: 5.5,
-        pointHoverRadius: 7,
+        pointRadius: 4.5,
+        pointHoverRadius: 6.5,
         order: 10
       });
     }
@@ -568,12 +569,16 @@ export class MlSegmentacionComponent implements OnInit, AfterViewInit, OnDestroy
         if (!punto) return;
 
         const { ctx } = chart;
+        const texto = `${ev.placa} -> Cluster ${ev.cluster_predicho}`;
         ctx.save();
         ctx.font = 'bold 12px sans-serif';
-        ctx.fillStyle = textColor;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText(`${ev.placa} -> Cluster ${ev.cluster_predicho}`, punto.x + 12, punto.y - 8);
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = isDark ? '#0F172A' : '#FFFFFF';
+        ctx.strokeText(texto, punto.x + 12, punto.y - 8);
+        ctx.fillStyle = '#DC2626';
+        ctx.fillText(texto, punto.x + 12, punto.y - 8);
         ctx.restore();
       }
     };
