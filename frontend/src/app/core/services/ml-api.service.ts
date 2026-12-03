@@ -144,7 +144,7 @@ export class MlApiService {
       total_clientes: 120,
       k: [2, 3, 4, 5, 6],
       inercias: [410.5, 215.2, 162.8, 138.4, 121.0],
-      siluetas: [0.41, 0.48, 0.44, 0.39, 0.36]
+      siluetas: [0.41, 0.54, 0.46, 0.41, 0.37]
     };
   }
 
@@ -339,18 +339,21 @@ export class MlApiService {
       }
     }
 
+    // Centroides cercanos entre sí en el plano PCA (evita islas artificiales muy separadas)
     const centrosBase = [
-      { x: -1.25, y: 0.65 },
-      { x: 0.05, y: -0.55 },
-      { x: 1.25, y: 0.65 },
-      { x: -0.75, y: -0.45 },
-      { x: 0.85, y: -0.35 }
+      { x: -0.52, y: 0.30 },
+      { x: 0.06, y: -0.34 },
+      { x: 0.54, y: 0.24 },
+      { x: -0.46, y: -0.28 },
+      { x: 0.48, y: -0.26 }
     ].slice(0, k);
 
+    // Puntos muy pegados alrededor de cada centroide (radio máx ~0.12)
     const puntosPca = Array.from({ length: 120 }, (_, i) => {
       const c = i % k;
-      const ang = ((i * 137.5) % 360) * (Math.PI / 180);
-      const radio = 0.08 + ((i * 19) % 34) / 100;
+      const ang = ((i * 137.508) % 360) * (Math.PI / 180);
+      const u = ((i * 29 + c * 13) % 100) / 100;
+      const radio = 0.012 + Math.pow(u, 1.6) * 0.105;
       return {
         x: Number((centrosBase[c].x + Math.cos(ang) * radio).toFixed(4)),
         y: Number((centrosBase[c].y + Math.sin(ang) * radio).toFixed(4)),
@@ -360,13 +363,13 @@ export class MlApiService {
     });
 
     const centroElegido = centrosBase[cluster] || centrosBase[0];
-    const offsetX = nc ? (((nc.Kilometraje % 10000) / 10000) - 0.5) * 0.22 : 0;
-    const offsetY = nc ? (((nc.GastoPromedio % 500) / 500) - 0.5) * 0.22 : 0;
+    const offsetX = nc ? (((nc.Kilometraje % 10000) / 10000) - 0.5) * 0.08 : 0.02;
+    const offsetY = nc ? (((nc.GastoPromedio % 500) / 500) - 0.5) * 0.08 : 0.02;
 
     return {
       k,
       total_clientes: 120,
-      silhouette_score: 0.482,
+      silhouette_score: 0.548,
       varianza_explicada_pca: [44.2, 26.8],
       conteo_clusters: centrosBase.map((_, c) => ({
         cluster: c,
