@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Observable, from } from 'rxjs';
-import { environment } from '../../../environments/environment';
 import {
   KMeansAnalyzeResponse,
   KMeansElbowResponse,
@@ -20,7 +19,8 @@ export interface TriajeResultadoCompleto extends RfPredictResponse {
   providedIn: 'root'
 })
 export class MlApiService {
-  private readonly baseUrl = (environment.apiUrl || '/api').replace(/\/+$/, '');
+  // Ruta relativa: en local usa proxy.conf.json (puerto 8000) y en Vercel usa api/index.py del mismo dominio
+  private readonly baseUrl = '/api';
 
   private readonly tarifarioPorFalla: Record<string, { monto: number; detalles: DetalleItem[] }> = {
     'Desgaste de Frenos': {
@@ -339,7 +339,6 @@ export class MlApiService {
       }
     }
 
-    // Centroides cercanos entre sí en el plano PCA (evita islas artificiales muy separadas)
     const centrosBase = [
       { x: -0.52, y: 0.30 },
       { x: 0.06, y: -0.34 },
@@ -348,7 +347,6 @@ export class MlApiService {
       { x: 0.48, y: -0.26 }
     ].slice(0, k);
 
-    // Puntos muy pegados alrededor de cada centroide (radio máx ~0.12)
     const puntosPca = Array.from({ length: 120 }, (_, i) => {
       const c = i % k;
       const ang = ((i * 137.508) % 360) * (Math.PI / 180);
