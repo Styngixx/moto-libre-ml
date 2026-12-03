@@ -20,7 +20,7 @@ export interface TriajeResultadoCompleto extends RfPredictResponse {
   providedIn: 'root'
 })
 export class MlApiService {
-  private readonly baseUrl = environment.apiUrl || '/api';
+  private readonly baseUrl = (environment.apiUrl || '/api').replace(/\/+$/, '');
 
   private readonly tarifarioPorFalla: Record<string, { monto: number; detalles: DetalleItem[] }> = {
     'Desgaste de Frenos': {
@@ -322,7 +322,7 @@ export class MlApiService {
   }
 
   private analizarKMeansLocal(k: number, nc?: NuevoClienteKMeans): KMeansAnalyzeResponse {
-    let cluster = 1;
+    let cluster = 1 % k;
     let etiqueta = 'Regular / Preventivo Estándar';
     let accion = 'CLIENTE REGULAR: recordatorio de mantenimiento según kilometraje';
     const placa = ((nc as any)?.Placa ?? (nc as any)?.placa ?? 'ABC-123').toString().trim().toUpperCase();
@@ -339,23 +339,53 @@ export class MlApiService {
       }
     }
 
+    const centrosBase = [
+      { x: -1.25, y: 0.65 },
+      { x: 0.05, y: -0.55 },
+      { x: 1.25, y: 0.65 },
+      { x: -0.75, y: -0.45 },
+      { x: 0.85, y: -0.35 }
+    ].slice(0, k);
+
+    const puntosPca = Array.from({ length: 120 }, (_, i) => {
+      const c = i % k;
+      const ang = ((i * 137.5) % 360) * (Math.PI / 180);
+      const radio = 0.08 + ((i * 19) % 34) / 100;
+      return {
+        x: Number((centrosBase[c].x + Math.cos(ang) * radio).toFixed(4)),
+        y: Number((centrosBase[c].y + Math.sin(ang) * radio).toFixed(4)),
+        cluster: c,
+        cliente_id_anonimo: `CLI-ANON-${String(i + 1).padStart(3, '0')}`
+      };
+    });
+
+    const centroElegido = centrosBase[cluster] || centrosBase[0];
+    const offsetX = nc ? (((nc.Kilometraje % 10000) / 10000) - 0.5) * 0.22 : 0;
+    const offsetY = nc ? (((nc.GastoPromedio % 500) / 500) - 0.5) * 0.22 : 0;
+
     return {
       k,
       total_clientes: 120,
       silhouette_score: 0.482,
       varianza_explicada_pca: [44.2, 26.8],
-      conteo_clusters: Array.from({ length: k }, (_, c) => ({ cluster: c, cantidad: Math.round(120 / k) })),
-      promedios_clusters: [],
+      conteo_clusters: centrosBase.map((_, c) => ({
+        cluster: c,
+        cantidad: puntosPca.filter((p) => p.cluster === c).length
+      })),
+      promedios_clusters: centrosBase.map((_, c) => ({
+        cluster: c,
+        Kilometraje: 24000 + c * 18500,
+        AntiguedadMoto: 3 + c * 3,
+        VisitasAnuales: Math.max(2, 7 - c * 2),
+        GastoPromedio: 165 + c * 240,
+        DiasUltimaVisita: 30 + c * 65
+      })),
       centroides_normalizados: [],
       centroides_reales: [],
-      puntos_pca: [
-        { x: -1.4, y: 0.8, cluster: 0, cliente_id_anonimo: 'CLI-001' },
-        { x: 0.3, y: -0.6, cluster: 1 % k, cliente_id_anonimo: 'CLI-002' },
-        { x: 1.7, y: 0.9, cluster: 2 % k, cliente_id_anonimo: 'CLI-003' }
-      ],
-      centroides_pca: Array.from({ length: k }, (_, c) => ({
-        x: Number((-1.2 + c * 1.2).toFixed(2)),
-        y: Number((c % 2 === 0 ? 0.6 : -0.5).toFixed(2)),
+      puntos_pca: puntosPca,
+      centroides_pca: centrosBase.map((ct, c) => ({
+        x: ct.x,
+        y: ct.y,
         cluster: c
       })),
       evaluacion_nuevo_cliente: nc
@@ -364,10 +394,16 @@ export class MlApiService {
             cluster_predicho: cluster,
             etiqueta_segmento: etiqueta,
             coordenadas_pca_cliente: {
-              x: Number(((nc.Kilometraje - 25000) / 18000).toFixed(2)),
-              y: Number(((nc.GastoPromedio - 180) / 120).toFixed(2))
+              x: Number((centroElegido.x + offsetX).toFixed(3)),
+              y: Number((centroElegido.y + offsetY).toFixed(3))
             },
-            distancias_centroides: [],
+            distancias_centroides: centrosBase.map((ct, c) => ({
+              cluster: c,
+              distancia: Number(
+                Math.hypot(centroElegido.x + offsetX - ct.x, centroElegido.y + offsetY - ct.y).toFixed(3)
+              ),
+              es_menor: c === cluster
+            })),
             perfil_cluster: {
               Kilometraje: nc.Kilometraje,
               AntiguedadMoto: nc.AntiguedadMoto,
